@@ -123,6 +123,29 @@ button,input,select,textarea{font:inherit;color:inherit}
 .yk-del{background:none;border:none;color:var(--ng);min-height:44px;font-size:14px;cursor:pointer;margin-top:8px}
 .yk-toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#4a3f3a;color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
 .yk-toast.on{opacity:1}
+.yk-mode{display:flex;gap:8px;margin-bottom:10px}
+.yk-mode .yk-chip{flex:1;justify-content:center}
+.yk-pl{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 14px;border:1.5px solid var(--line);border-radius:14px;text-decoration:none;color:var(--ink);font-size:14px;background:var(--soft);margin-bottom:4px}
+.yk-pl svg,.yk-lk svg{width:22px;height:22px;flex:none;stroke:var(--main);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.yk-works{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.yk-wk{border:1.5px solid var(--line);border-radius:16px;background:#fff;padding:0 0 8px;text-align:left;cursor:pointer;overflow:hidden}
+.yk-wimg{position:relative;aspect-ratio:1;background:var(--soft);display:flex;align-items:center;justify-content:center}
+.yk-wimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:1}
+.yk-wk .yk-name{font-size:14px;padding:6px 8px 0}
+.yk-wk .yk-meta{padding:0 8px}
+.yk-dots{display:flex;gap:3px;padding:4px 8px 0}
+.yk-dots i{width:14px;height:14px;border-radius:50%;background:var(--c);outline:1px solid rgba(0,0,0,.12)}
+.yk-okb{font-size:12px;font-weight:700}
+.yk-okb.ok{color:var(--ok)}.yk-okb.ng{color:var(--ng)}
+.yk-dimg{width:100%;aspect-ratio:1;border-radius:16px;overflow:hidden;background:var(--soft);display:flex;align-items:center;justify-content:center}
+.yk-dimg img{width:100%;height:100%;object-fit:cover}
+.yk-cap{font-size:12px;color:var(--sub);margin:4px 2px 0}
+.yk-lks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}
+.yk-lk{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;border-radius:14px;border:1.5px solid var(--main);color:#8f2f45;text-decoration:none;font-size:14px;font-weight:700;background:#fff}
+.yk-tbl{width:100%;border-collapse:collapse;font-size:14px}
+.yk-tbl td{padding:8px 4px;border-top:1px solid var(--line);vertical-align:top;line-height:1.45}
+.yk-tbl td.r{text-align:right;white-space:nowrap}
+.yk-src{display:inline-block;font-size:12px;padding:0 8px;border-radius:8px;background:var(--soft);border:1px solid var(--line);color:var(--sub);margin-left:6px;font-weight:500}
 .yk-empty{padding:30px 10px;text-align:center;color:var(--sub)}
 </style>
 </head>
@@ -145,6 +168,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 
     <!-- つくる -->
     <section class="yk-sec" id="s-make">
+      <div class="yk-mode" id="mkMode"><button class="yk-chip on" data-m="works">動画の作品</button><button class="yk-chip" data-m="calc">目安で計算</button></div>
+      <div id="mkWorks">
+        <a class="yk-pl" id="plLink" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>YouTube の「あみもの」リストを開く</a>
+        <div class="yk-chips" id="catChips"></div>
+        <div class="yk-works" id="workGrid"></div>
+      </div>
+      <div id="mkCalc" hidden>
       <h2 class="yk-h2" style="margin-top:4px">なにを作る？</h2>
       <div class="yk-grid" id="itemGrid"></div>
       <h2 class="yk-h2">だれの？</h2>
@@ -152,6 +182,7 @@ button,input,select,textarea{font:inherit;color:inherit}
       <h2 class="yk-h2">毛糸の太さ</h2>
       <div class="yk-seg" id="thickSeg"></div>
       <div class="yk-result" id="makeResult"></div>
+      </div>
     </section>
 
     <!-- お店でさがす -->
@@ -356,6 +387,54 @@ function renderMake(){
 $("#itemGrid").onclick=e=>{const b=e.target.closest("[data-i]");if(!b)return;mk.item=b.dataset.i;renderMake();};
 $("#makeResult").onclick=e=>{const b=e.target.closest("[data-buy]");if(!b)return;addBuy(S.yarns.find(y=>y.id==b.dataset.buy),+b.dataset.k);};
 
+/* ===== 動画の作品（データは _tsukuru/works.json から build.py で入る） ===== */
+const WORKS=/*WORKS*/{"playlist":"PLLV-rjtbPHro3CHda3yLZj7Cr3YDFq9oX","works":[{"n":1,"v":"vLO663UJOjU","t":21,"name":"ひつじの小物入れ","ch":"sakura.crochet","cat":"小物入れ・バッグ","hook":"6/0号","size":"10.5×8cm・高さ4cm","src":"説明欄","yarn":[["ハマナカ アメリー 白（col.20）・体","ユザワヤ","1玉"],["ハマナカ アメリー 茶・グレーなど・顔と足","ユザワヤ","少し"]],"tools":["とじ針","マーカー","はさみ","手芸用ボンド","さし目 4mm","手芸用の綿（少し）"],"plan":[["体","y2",25],["顔と足","y8",8]],"extra":[["さし目 4mm","ダイソー"],["手芸用の綿","ダイソー"]]},{"n":2,"v":"2nJLEMW3G-g","t":0,"name":"バケットハット（ボーダー）","ch":"CHIL7 CROCHET","cat":"帽子","hook":"7号","size":"大人","src":"目安","yarn":[["作者のお店の毛糸（くわしくは書いていない）","そのほか","—"]],"tools":["とじ針","マーカー","はさみ"],"plan":[["本体","y2",80],["ボーダー","y1",40]],"extra":[]},{"n":3,"v":"QTVPCVg6c2g","t":0,"name":"クラッシャーハット","ch":"Knit Club","cat":"帽子","hook":"—","size":"大人","src":"目安","yarn":[["こげ茶と白の2色（毛糸の名前は書いていない）","そのほか","—"]],"tools":["とじ針","マーカー","はさみ"],"plan":[["本体","y13",100],["線","y19",10]],"extra":[]},{"n":4,"v":"41XmFKSWlzI","t":0,"name":"ビーニー","ch":"tomona","cat":"帽子","hook":"8号","size":"大人","src":"説明欄","yarn":[["ダイソー メランジトリコ アイボリー（45g）","ダイソー","3玉"],["元廣 シェリー ブルー（合太30g）","そのほか","2玉"],["（もう1つの色）ダイソー アクリル毛糸 シェルピンク（35g）","ダイソー","4玉"],["（もう1つの色）元廣 シェリー ライトブルー","そのほか","2玉"]],"tools":["とじ針","マーカー","はさみ"],"plan":[["本体","y10",135],["ふち","y4",40]],"extra":[]},{"n":5,"v":"GwfEIaCaJnE","t":0,"name":"クリスマスツリーの小物入れ","ch":"TSUMUGI","cat":"クリスマス","hook":"8号","size":"—","src":"説明欄","yarn":[["ダイソー メランジトリコ イエローグレー","ダイソー","約34g"],["ダイソー メランジトリコ カカオ","ダイソー","約18g"],["ダイソー メランジトリコ エッグイエロー","ダイソー","約3g"],["ダイソー アクリルヤーン ホワイト","ダイソー","約6g"]],"tools":["とじ針","段数マーカー","糸切りはさみ"],"plan":[["木","y12",34],["はち","y9",18],["星","y13",3],["雪","y2",6]],"extra":[]},{"n":6,"v":"O6_JWGH87Sw","t":44,"name":"ミニクリスマスツリー","ch":"sakura.crochet","cat":"クリスマス","hook":"—","size":"高さ約13cm","src":"動画の画面","yarn":[["セリア 彩色メランジ COL.5（緑）","セリア","約15g"],["セリア 彩色メランジ COL.2（こげ茶）","セリア","約8g"],["セリア 彩色メランジ COL.1（黄）","セリア","約1g"],["セリア なないろ彩色 COL.2501（白）","セリア","約3g"]],"tools":["とじ針","マーカー","はさみ"],"plan":[["葉","y1",15],["はち","y20",8],["星","y13",1],["雪のふち","y2",3]],"extra":[]},{"n":7,"v":"kZ4w_BMQkZI","t":0,"name":"雪の結晶（英語の動画）","ch":"ABoC Studio","cat":"クリスマス","hook":"—","size":"—","src":"目安","yarn":[["白い糸（説明は英語・毛糸の名前なし）","そのほか","少し"]],"tools":["とじ針","はさみ"],"plan":[["結晶","y15",5]],"extra":[]},{"n":8,"v":"iqz48RdlRa0","t":14,"name":"星屑で編む雪の結晶","ch":"ミラ ニット","cat":"クリスマス","hook":"6号","size":"約8cm","src":"説明欄","yarn":[["セリア HOSHIKUZU 星屑 Col.1","セリア","1玉"]],"tools":["とじ針","段数マーカー","はさみ"],"plan":[["結晶","y16",5]],"extra":[]},{"n":9,"v":"ywdWVxoFm9c","t":10,"name":"リボン付き雪の結晶","ch":"jess&crochet","cat":"クリスマス","hook":"—","size":"—","src":"動画の画面","yarn":[["白い毛糸（余り糸でよい）","そのほか","少し"]],"tools":["とじ針","はさみ","リボン","ビーズ","鈴","チェーンの金具"],"plan":[["結晶","y7",5]],"extra":[["リボン","ダイソー"],["ビーズ","ダイソー"],["鈴とチェーンの金具","ダイソー"]]},{"n":10,"v":"E7aSnbe-hRQ","t":0,"name":"北欧の花がらコースター","ch":"編みTime","cat":"モチーフ・コースター","hook":"4号","size":"—","src":"説明欄","yarn":[["ダイソー リサイクルコットン 黒","ダイソー","少し"],["ダイソー リサイクルコットン 白","ダイソー","少し"]],"tools":["とじ針","はさみ"],"plan":[["白","y2",8],["黒","y20",6]],"extra":[]},{"n":11,"v":"_l6Tlmny0gY","t":0,"name":"ボンネット","ch":"イザのあみもの","cat":"帽子","hook":"7.0mm","size":"大人","src":"説明欄","yarn":[["NORO アルパカーナ Col.11","ユザワヤ","2玉半"]],"tools":["マーカー","とじ針","はさみ","メジャー"],"plan":[["本体","y13",120]],"extra":[]},{"n":12,"v":"Zd-jnoXGbMQ","t":0,"name":"シンプルバラボネット","ch":"TSUMUGI","cat":"帽子","hook":"10号","size":"大人","src":"説明欄","yarn":[["ダイソー メランジトリコ エッグイエロー","ダイソー","約170g"]],"tools":["とじ針","段数マーカー","糸切りはさみ"],"plan":[["本体","y13",170]],"extra":[]},{"n":13,"v":"xigVJRZ9N9U","t":19,"name":"立体感のバケットハット","ch":"mys楽しく編み物","cat":"帽子","hook":"7/0号","size":"トップ約17cm・つば約6cm（約5時間）","src":"説明欄","yarn":[["セリア ソロフィム","セリア","4玉"]],"tools":["とじ針","マーカー","はさみ"],"plan":[["本体","y3",140]],"extra":[]},{"n":14,"v":"86XBNSeNkFc","t":10,"name":"大人のバケットハット（コットン）","ch":"mimi","cat":"帽子","hook":"—","size":"大人","src":"動画の画面","yarn":[["PLUMP PANIER（プランプパニエ・100円ショップの太めのコットン）","そのほか","—"]],"tools":["とじ針","マーカー","はさみ"],"plan":[["本体","y1",140]],"extra":[]},{"n":15,"v":"T0DbRU0vdmE","t":27,"name":"シンプルなバケットハット（2色）","ch":"chip amu","cat":"帽子","hook":"8号（白メイン）・10号（黒メイン）","size":"大人","src":"説明欄","yarn":[["ダイソー アクリル毛糸 A2 オフホワイト（50g）","ダイソー","2玉"],["ダイソー リサイクルポリエステル毛糸 5 チャコールブラック（60g）","ダイソー","1玉"]],"tools":["とじ針","はさみ"],"plan":[["本体","y2",100],["ふち","y8",50]],"extra":[]},{"n":16,"v":"b8ttsgPVi70","t":0,"name":"リボンフード","ch":"あむあみこ","cat":"帽子","hook":"8号","size":"平たく置いて26cm","src":"説明欄","yarn":[["ダイソー アクリルヤーン オフホワイト（50g）","ダイソー","2玉"],["ダイソー メランジトリコ イエローグレー（45g）","ダイソー","1玉"],["ユザワヤ ロリポップガーデン 39番（30g）","ユザワヤ","1玉"]],"tools":["とじ針（毛糸用）"],"plan":[["本体","y2",100],["2色目","y0",45],["リボン","y9",30]],"extra":[]},{"n":17,"v":"VGXzqhZM8w0","t":36,"name":"アームウォーマー","ch":"hyoco-amu","cat":"マフラー・手ぶくろ","hook":"6/0号","size":"大人","src":"動画の画面","yarn":[["ハマナカ アメリー 色番20（白・約40g）","ユザワヤ","0.8〜1玉"],["ハマナカ アメリー 色番49（ふち）","ユザワヤ","少し"]],"tools":["目印マーカー","とじ針","はさみ"],"plan":[["本体","y10",40],["ふち","y9",3]],"extra":[]},{"n":18,"v":"Dqzolk5xfJE","t":45,"name":"マフラー","ch":"hyoco-amu","cat":"マフラー・手ぶくろ","hook":"6/0号","size":"大人","src":"動画の画面","yarn":[["ハマナカ アメリー 色番20（白・約40g）","ユザワヤ","3玉と少し"],["ハマナカ アメリー 色番53（ふち）","ユザワヤ","少し"]],"tools":["目印マーカー","とじ針","はさみ"],"plan":[["本体","y1",130],["ふち","y2",5]],"extra":[]},{"n":19,"v":"XVfQqDNKCdw","t":64,"name":"フリルリボンミニバッグ","ch":"hyoco-amu","cat":"小物入れ・バッグ","hook":"8/0号","size":"—","src":"動画の画面","yarn":[["ダイソー Lena（レーナ）","ダイソー","2.5玉"]],"tools":["目印マーカー","とじ針","はさみ","リボンパーツ（セリア）"],"plan":[["本体","y16",110]],"extra":[["リボンパーツ","セリア"]]},{"n":20,"v":"-CQDkCODJJ8","t":0,"name":"マンダラコースター","ch":"Susan's Family","cat":"モチーフ・コースター","hook":"3.0mm","size":"—","src":"説明欄","yarn":[["唯棉（ウェイミェン）のコットン糸","そのほか","少し"]],"tools":["とじ針","はさみ"],"plan":[["まん中","y0",8],["まわり","y3",6],["ふち","y2",5]],"extra":[]},{"n":21,"v":"FZBh_Vy_HH0","t":17,"name":"方眼編みバッグ","ch":"かぎ針あみ子","cat":"小物入れ・バッグ","hook":"4号","size":"—","src":"動画の画面","yarn":[["コットン糸（白）","そのほか","—"]],"tools":["マーカー","はさみ","とじ針"],"plan":[["本体","y2",120]],"extra":[]},{"n":22,"v":"FxzDbe9O4b0","t":0,"name":"ひつじの巾着ポーチ","ch":"Kobuta","cat":"小物入れ・バッグ","hook":"—","size":"—","src":"目安","yarn":[["白・黒の毛糸（名前は書いていない）","そのほか","—"]],"tools":["とじ針","はさみ"],"plan":[["体","y2",30],["顔","y8",10]],"extra":[]},{"n":23,"v":"ygrCghf5aHU","t":0,"name":"アフリカンフラワーの巾着","ch":"TSUMUGI","cat":"小物入れ・バッグ","hook":"4号・5号","size":"—","src":"説明欄","yarn":[["セリア ニューエンジェルコットン Col.2020","セリア","—"],["セリア トロピカルコットン Col.2021","セリア","—"],["ZAKKAストアーズ 花音 Col.6・11","そのほか","—"]],"tools":["とじ針","段数マーカー","糸切りはさみ"],"plan":[["花","y0",8],["花のまん中","y13",5],["まわり","y2",20],["葉の色","y1",10]],"extra":[]},{"n":24,"v":"YfOBQsGKXNU","t":48,"name":"お花の巾着ポーチ","ch":"まいえらめいど","cat":"小物入れ・バッグ","hook":"5号","size":"—","src":"説明欄","yarn":[["ごしょう産業 UV＋（本体）","そのほか","1玉"],["セリア Newエンジェルコットン（ふち・ひも）","セリア","1玉"]],"tools":["段数マーカー 2つ","とじ針","はさみ"],"plan":[["本体","y3",40],["ふち・ひも","y2",15]],"extra":[]},{"n":25,"v":"oo_34U5uoj0","t":0,"name":"アフリカンフラワーのモチーフ","ch":"sakura.crochet","cat":"モチーフ・コースター","hook":"5号","size":"約10×10cm","src":"説明欄","yarn":[["セリア トロピカルコットン","セリア","少し"],["セリア Newコットンベビー","セリア","少し"]],"tools":["とじ針","はさみ"],"plan":[["花","y0",4],["まん中","y13",2],["葉","y1",3],["まわり","y2",5]],"extra":[]},{"n":26,"v":"f-5hFzekWMc","t":0,"name":"アフリカンフラワーのグラニースクエア","ch":"TSUMUGI","cat":"モチーフ・コースター","hook":"4号","size":"—","src":"説明欄","yarn":[["セリア ニューエンジェルコットン Col.2020","セリア","少し"],["セリア トロピカルコットン Col.2021","セリア","少し"],["ZAKKAストアーズ 花音 Col.6・11","そのほか","少し"]],"tools":["とじ針","段数マーカー","糸切りはさみ"],"plan":[["花","y3",3],["まん中","y13",2],["まわり","y4",3],["ふち","y2",5]],"extra":[]},{"n":27,"v":"LRKapXwoPXw","t":5,"name":"グラニースクエア","ch":"mikkelの手芸教室","cat":"モチーフ・コースター","hook":"4号","size":"—","src":"動画の画面","yarn":[["好きな色の糸（名前は書いていない）","そのほか","少し"]],"tools":["とじ針","はさみ"],"plan":[["まん中","y9",2],["2段目","y10",3],["まわり","y2",5]],"extra":[]},{"n":28,"v":"4r0ffA7YPjo","t":130,"name":"波もようのミニトート","ch":"シロクロクロシェ","cat":"小物入れ・バッグ","hook":"—","size":"—","src":"動画の画面","yarn":[["ダイソー メランジトリコ グレー・グリーン・ホワイト","ダイソー","各半玉"],["ダイソー メランジ ブルー","ダイソー","半玉"]],"tools":["とじ針","はさみ"],"plan":[["1色目","y4",27],["2色目","y11",27],["3色目","y2",27],["4色目","y18",27]],"extra":[]}]}/*END*/;
+const YT=(w,t)=>`https://www.youtube.com/watch?v=${w.v}&list=${WORKS.playlist}${t?`&t=${t}s`:""}`;
+const SRC_TXT={"説明欄":"動画の説明に書いてある","動画の画面":"動画の材料の場面から","目安":"書いていないので目安"};
+let catF="", mkMode="works";
+function planRows(w){return w.plan.map(([part,id,g])=>{const y=S.yarns.find(y=>y.id==id);
+  if(!y) return {part,g,y:null,ok:false,short:0};
+  const per=y.g||40,have=per*y.n,ok=have>=g;return {part,g,y,ok,short:ok?0:Math.ceil((g-have)/per)};});}
+function renderWorks(){
+  $("#plLink").href=`https://www.youtube.com/playlist?list=${WORKS.playlist}`;
+  const cats=[...new Set(WORKS.works.map(w=>w.cat))];
+  $("#catChips").innerHTML=`<button class="yk-chip ${catF?"":"on"}" data-c="">ぜんぶ</button>`+cats.map(c=>`<button class="yk-chip ${catF==c?"on":""}" data-c="${c}">${c}</button>`).join("");
+  $("#workGrid").innerHTML=WORKS.works.filter(w=>!catF||w.cat==catF).map(w=>{const rows=planRows(w),ok=rows.every(r=>r.ok);
+    return `<button class="yk-wk" data-w="${w.n}"><div class="yk-wimg"><img src="img/${String(w.n).padStart(2,"0")}.webp" alt="" loading="lazy" onerror="this.remove()">${rows[0].y?ball(rows[0].y,"big"):""}</div>
+    <div class="yk-name">${esc(w.name)}</div>
+    <div class="yk-dots">${rows.filter(r=>r.y).map(r=>`<i style="--c:${r.y.hex}"></i>`).join("")}</div>
+    <div class="yk-meta"><span class="yk-okb ${ok?"ok":"ng"}">${ok?"○ いまの毛糸で作れる":"△ 少し足りない"}</span></div></button>`;}).join("");
+}
+function openWork(n){
+  const w=WORKS.works.find(w=>w.n==n),rows=planRows(w),need=rows.filter(r=>!r.ok&&r.y);
+  $("#sheet").innerHTML=`<h2>${esc(w.name)}</h2>
+   <div class="yk-dimg"><img src="img/${String(w.n).padStart(2,"0")}.webp" alt="${esc(w.name)}の完成予想図" onerror="this.remove()"></div>
+   <p class="yk-cap">ゆかの毛糸で作ったときの予想図（AIで作った絵）</p>
+   <div class="yk-lks"><a class="yk-lk" href="${YT(w,0)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>動画を見る</a>
+   ${w.t?`<a class="yk-lk" href="${YT(w,w.t)}" target="_blank" rel="noopener">材料の場面から</a>`:`<span></span>`}</div>
+   <p class="yk-note" style="margin:0">${esc(w.ch)}・かぎ針 ${esc(w.hook)}${w.size&&w.size!="—"?"・"+esc(w.size):""}</p>
+   <h2 class="yk-h2">ゆかの毛糸での配色</h2>
+   <div class="yk-list">${rows.map(r=>r.y?`<div class="yk-row">${ball(r.y)}<div class="yk-info"><div class="yk-name">${esc(r.part)}：${esc(r.y.colorName)}</div>
+     <div class="yk-meta">${esc(r.y.name)}・約${r.g}g ${r.ok?`<span class="yk-ok">○ 足りる</span>`:`<span class="yk-ng">△ あと${r.short}玉</span>`}</div></div></div>`
+     :`<div class="yk-row"><div class="yk-info"><div class="yk-name">${esc(r.part)}</div><div class="yk-meta">この色は いま持っていません</div></div></div>`).join("")}</div>
+   ${need.length||w.extra.length?`<button class="yk-btn wide" id="w-buy" style="margin-top:10px">足りないものを かうメモへ</button>`:""}
+   <h2 class="yk-h2">動画で使っている毛糸<span class="yk-src">${SRC_TXT[w.src]}</span></h2>
+   <table class="yk-tbl">${w.yarn.map(([nm,shop,amt])=>`<tr><td>${esc(nm)}<br><span class="yk-tagx">${esc(shop)}</span></td><td class="r">${esc(amt)}</td></tr>`).join("")}</table>
+   <h2 class="yk-h2">道具</h2><p class="yk-note" style="margin:0 2px">${w.tools.map(esc).join("・")}</p>
+   <p class="yk-note">※ 量は動画の作品の大きさのときの目安です。</p>
+   <div class="yk-acts"><button class="yk-btn sub" id="w-close">とじる</button></div>`;
+  $("#w-close").onclick=closeSheet;
+  if($("#w-buy")) $("#w-buy").onclick=()=>{need.forEach(r=>addBuy(r.y,r.short,true));w.extra.forEach(([tx,shop])=>addBuyText(tx,shop));
+    toast(`かうメモに${need.length+w.extra.length}つ入れました`);};
+  $("#mask").classList.add("on");$("#sheet").classList.add("on");$("#sheet").scrollTop=0;
+}
+$("#catChips").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;catF=b.dataset.c;renderWorks();};
+$("#workGrid").onclick=e=>{const b=e.target.closest("[data-w]");if(b)openWork(+b.dataset.w);};
+$("#mkMode").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;mkMode=b.dataset.m;
+  document.querySelectorAll("#mkMode .yk-chip").forEach(x=>x.classList.toggle("on",x==b));
+  $("#mkWorks").hidden=mkMode!="works";$("#mkCalc").hidden=mkMode!="calc";mkMode=="works"?renderWorks():renderMake();};
+function renderMakeTab(){mkMode=="works"?renderWorks():renderMake();}
+
 /* ===== さがす ===== */
 let shopF="";
 function renderShop(){
@@ -375,21 +454,26 @@ $("#shopChips").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;sh
 $("#catList").onclick=e=>{const b=e.target.closest("[data-buy]");if(b)addBuy(S.yarns.find(y=>y.id==b.dataset.buy),1);};
 
 /* ===== かうメモ ===== */
-function addBuy(y,k){
+function addBuy(y,k,quiet){
   const b=S.buy.find(b=>b.id==y.id);
-  if(b) b.k+=k; else S.buy.push({id:y.id,k,done:false});
-  save();renderBadge();toast(`かうメモに入れました（${y.colorName} ${k}玉）`);
+  if(b) b.k=quiet?Math.max(b.k,k):b.k+k; else S.buy.push({id:y.id,k,done:false});
+  save();renderBadge();if(!quiet)toast(`かうメモに入れました（${y.colorName} ${k}玉）`);
+}
+function addBuyText(tx,shop){ // 毛糸でないもの（さし目・リボンなど）
+  if(!S.buy.some(b=>b.tx==tx&&!b.done)) S.buy.push({id:"x"+Date.now()+Math.random().toString(36).slice(2,6),tx,shop,k:1,done:false});
+  save();renderBadge();
 }
 function renderBadge(){const n=S.buy.filter(b=>!b.done).length,el=$("#buyBadge");el.hidden=!n;el.textContent=n;}
 function renderBuy(){
   if(!S.buy.length){$("#buyList").innerHTML=`<div class="yk-empty">かうものは ありません</div>`;$("#clearDone").hidden=true;return;}
   $("#clearDone").hidden=!S.buy.some(b=>b.done);
   $("#buyList").innerHTML=SHOPS.map(s=>{
-    const items=S.buy.map(b=>({b,y:S.yarns.find(y=>y.id==b.id)})).filter(x=>x.y&&x.y.shop==s);
+    const items=S.buy.map(b=>({b,y:S.yarns.find(y=>y.id==b.id)})).filter(x=>x.b.tx?x.b.shop==s:x.y&&x.y.shop==s);
     if(!items.length) return "";
     return `<div class="yk-shop"><h3>${s}</h3>${items.map(({b,y})=>`
-      <label class="yk-check ${b.done?"done":""}"><input type="checkbox" data-done="${b.id}" ${b.done?"checked":""}>${ball(y)}
-      <div class="yk-info"><div class="yk-name">${esc(y.colorName)} ${esc(y.name)}</div><div class="yk-meta">${y.code?"品番 "+esc(y.code)+"・":""}${b.k}玉</div></div>
+      <label class="yk-check ${b.done?"done":""}"><input type="checkbox" data-done="${b.id}" ${b.done?"checked":""}>${y?ball(y):""}
+      <div class="yk-info">${b.tx?`<div class="yk-name">${esc(b.tx)}</div><div class="yk-meta">毛糸でないもの</div>`
+        :`<div class="yk-name">${esc(y.colorName)} ${esc(y.name)}</div><div class="yk-meta">${y.code?"品番 "+esc(y.code)+"・":""}${b.k}玉</div>`}</div>
       <button class="yk-x" data-rm="${b.id}" aria-label="消す">×</button></label>`).join("")}</div>`;
   }).join("");
 }
@@ -441,7 +525,7 @@ $("#bkBtn").onclick=()=>{
 $("#tabs").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;
   document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x==b));
   document.querySelectorAll(".yk-sec").forEach(s=>s.classList.toggle("on",s.id=="s-"+b.dataset.s));
-  ({have:()=>{renderChips();renderHave()},make:renderMake,shop:renderShop,buy:renderBuy})[b.dataset.s]();
+  ({have:()=>{renderChips();renderHave()},make:renderMakeTab,shop:renderShop,buy:renderBuy})[b.dataset.s]();
   scrollTo(0,0);};
 
 renderChips();renderHave();renderBadge();renderBk();
