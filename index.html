@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ゆかの毛糸">
+<meta name="theme-color" content="#ffffff">
+<title>ゆか専用毛糸管理</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#4a3f3a; --sub:#6e625b; --line:#eee6df; --bg:#fff; --soft:#fbf7f3;
+  --main:#c0566e; --mainSoft:#fbeef1; --ok:#3f7d55; --ng:#b04a2f;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+  font-family:"Hiragino Maru Gothic ProN","ヒラギノ丸ゴ ProN","Zen Maru Gothic",sans-serif;font-size:15px}
+button,input,select,textarea{font:inherit;color:inherit}
+.yk-app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+
+/* 上の帯：毛糸の編み目もよう */
+.yk-head{padding:14px 16px 10px;position:sticky;top:0;background:#fff;z-index:5}
+.yk-head::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:8px;
+  background:
+   radial-gradient(circle at 6px 0,#f3d9df 3px,transparent 3.5px) 0 0/12px 8px repeat-x;}
+.yk-title{display:flex;align-items:center;gap:10px;margin:0;font-size:19px;font-weight:700;letter-spacing:.04em}
+.yk-head{display:flex;align-items:center;justify-content:space-between}
+.yk-bk{min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--line);background:#fff;font-size:14px;color:var(--sub);cursor:pointer}
+.yk-bk.due{border-color:var(--main);color:#8f2f45}
+.yk-title small{font-size:13px;color:var(--sub);font-weight:500}
+
+.yk-main{flex:1;padding:14px 14px 96px}
+.yk-sec{display:none}.yk-sec.on{display:block}
+
+/* 毛糸玉 */
+.yk-ball{flex:none;width:46px;height:46px;border-radius:50%;position:relative;
+  background:
+    repeating-linear-gradient(115deg,rgba(255,255,255,.22) 0 2px,transparent 2px 6px),
+    repeating-linear-gradient(35deg,rgba(0,0,0,.07) 0 2px,transparent 2px 7px),
+    radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),transparent 55%),
+    var(--c);
+  box-shadow:inset -4px -5px 8px rgba(0,0,0,.14),0 1px 2px rgba(0,0,0,.12)}
+.yk-ball.fuzzy{box-shadow:inset -4px -5px 8px rgba(0,0,0,.1),0 0 0 3px color-mix(in srgb,var(--c) 55%,#fff),0 0 6px 4px color-mix(in srgb,var(--c) 40%,transparent)}
+.yk-ball.light{outline:1px solid #e3dad2}
+.yk-ball.big{width:64px;height:64px}
+
+/* 検索・しぼりこみ */
+.yk-search{width:100%;height:46px;border:1.5px solid var(--line);border-radius:23px;padding:0 18px;background:var(--soft);font-size:16px}
+.yk-search:focus{outline:none;border-color:var(--main);background:#fff}
+.yk-chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
+.yk-chips::-webkit-scrollbar{display:none}
+.yk-chip{flex:none;min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--line);background:#fff;display:flex;align-items:center;gap:6px;font-size:14px;cursor:pointer}
+.yk-chip i{width:14px;height:14px;border-radius:50%;background:var(--c);outline:1px solid rgba(0,0,0,.12)}
+.yk-chip.on{border-color:var(--main);background:var(--mainSoft);color:#8f2f45;font-weight:700}
+
+.yk-sum{font-size:14px;color:var(--sub);margin:8px 2px}
+
+/* 毛糸の行 */
+.yk-list{display:flex;flex-direction:column;gap:8px}
+.yk-row{display:flex;align-items:center;gap:10px;padding:10px 8px 10px 10px;border:1.5px solid var(--line);border-radius:16px;background:#fff}
+.yk-info{flex:1;min-width:0;cursor:pointer}
+.yk-name{font-weight:700;font-size:15px;line-height:1.35}
+.yk-meta{font-size:13px;color:var(--sub);margin-top:2px;line-height:1.4}
+.yk-tagx{display:inline-block;font-size:12px;border:1px solid var(--line);border-radius:8px;padding:0 6px;margin-right:4px;background:var(--soft)}
+.yk-cnt{display:flex;align-items:center;gap:2px}
+.yk-cnt button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-size:20px;cursor:pointer}
+.yk-cnt b{min-width:30px;text-align:center;font-size:17px}
+.yk-cnt b small{display:block;font-size:11px;font-weight:500;color:var(--sub)}
+.yk-zero{opacity:.55}
+
+.yk-btn{min-height:48px;border-radius:24px;border:none;background:var(--main);color:#fff;font-weight:700;padding:0 22px;font-size:15px;cursor:pointer}
+.yk-btn.sub{background:#fff;color:var(--main);border:1.5px solid var(--main)}
+.yk-btn.wide{width:100%}
+.yk-add{position:fixed;right:max(16px,calc(50% - 264px));bottom:84px;z-index:6;box-shadow:0 3px 10px rgba(192,86,110,.35)}
+
+/* つくる */
+.yk-h2{font-size:16px;margin:16px 2px 8px}
+.yk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.yk-pick{min-height:52px;border:1.5px solid var(--line);border-radius:14px;background:#fff;font-size:14px;cursor:pointer;padding:6px}
+.yk-pick span{display:block;font-size:12px;color:var(--sub)}
+.yk-pick.on{border-color:var(--main);background:var(--mainSoft);color:#8f2f45;font-weight:700}
+.yk-seg{display:flex;gap:8px;flex-wrap:wrap}
+.yk-result{margin-top:16px;padding:16px;border-radius:18px;background:var(--soft);border:1.5px solid var(--line)}
+.yk-big{font-size:26px;font-weight:700;color:#8f2f45}
+.yk-note{font-size:13px;color:var(--sub);line-height:1.6}
+.yk-ok{color:var(--ok);font-weight:700}.yk-ng{color:var(--ng);font-weight:700}
+
+/* かうメモ */
+.yk-shop{margin-top:14px}
+.yk-shop h3{font-size:15px;margin:0 0 6px 2px}
+.yk-check{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 12px;border:1.5px solid var(--line);border-radius:14px;margin-bottom:6px}
+.yk-check input{width:26px;height:26px;accent-color:var(--main)}
+.yk-check.done .yk-name{text-decoration:line-through;color:var(--sub)}
+.yk-x{width:44px;height:44px;border:none;background:none;font-size:20px;color:var(--sub);cursor:pointer}
+.yk-links{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.yk-links a{display:flex;align-items:center;justify-content:center;min-height:48px;border:1.5px solid var(--line);border-radius:14px;text-decoration:none;color:var(--ink);font-size:14px;background:#fff}
+
+/* 下のタブ */
+.yk-tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1.5px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:7}
+.yk-tabs button{flex:1;max-width:140px;height:64px;border:none;background:none;font-size:13px;color:var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
+.yk-tabs svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.yk-tabs button.on{color:var(--main);font-weight:700}
+.yk-badge[hidden]{display:none}
+.yk-badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--main);color:#fff;font-size:11px;line-height:18px}
+
+/* 入力シート */
+.yk-mask{position:fixed;inset:0;background:rgba(60,45,40,.35);display:none;z-index:20}
+.yk-mask.on{display:block}
+.yk-sheet{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:#fff;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto;transform:translateY(105%);transition:transform .22s;z-index:21}
+.yk-sheet.on{transform:none}
+.yk-sheet h2{font-size:17px;margin:0 0 12px;display:flex;align-items:center;gap:10px}
+.yk-f{display:block;margin-bottom:10px}
+.yk-f span{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
+.yk-f input,.yk-f select,.yk-f textarea{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;font-size:16px;background:#fff}
+.yk-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.yk-colors{display:flex;flex-wrap:wrap;gap:6px}
+.yk-colors button{width:44px;height:44px;border-radius:50%;border:2px solid #fff;outline:1.5px solid var(--line);background:var(--c);cursor:pointer}
+.yk-colors button.on{outline:3px solid var(--main)}
+.yk-acts{display:flex;gap:10px;margin-top:14px}
+.yk-acts .yk-btn{flex:1}
+.yk-del{background:none;border:none;color:var(--ng);min-height:44px;font-size:14px;cursor:pointer;margin-top:8px}
+.yk-toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#4a3f3a;color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
+.yk-toast.on{opacity:1}
+.yk-empty{padding:30px 10px;text-align:center;color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="yk-app">
+  <header class="yk-head">
+    <h1 class="yk-title"><span class="yk-ball" style="--c:#e9b7c3;width:30px;height:30px"></span>ゆか専用毛糸管理</h1>
+    <button class="yk-bk" id="bkBtn">控え</button>
+  </header>
+
+  <main class="yk-main">
+    <!-- もっている -->
+    <section class="yk-sec on" id="s-have">
+      <input class="yk-search" id="q" type="search" placeholder="さがす（色・名前・品番・お店）">
+      <div class="yk-chips" id="colorChips"></div>
+      <div class="yk-sum" id="haveSum"></div>
+      <div class="yk-list" id="haveList"></div>
+      <button class="yk-btn yk-add" id="addBtn">＋ 毛糸を足す</button>
+    </section>
+
+    <!-- つくる -->
+    <section class="yk-sec" id="s-make">
+      <h2 class="yk-h2" style="margin-top:4px">なにを作る？</h2>
+      <div class="yk-grid" id="itemGrid"></div>
+      <h2 class="yk-h2">だれの？</h2>
+      <div class="yk-seg" id="sizeSeg"></div>
+      <h2 class="yk-h2">毛糸の太さ</h2>
+      <div class="yk-seg" id="thickSeg"></div>
+      <div class="yk-result" id="makeResult"></div>
+    </section>
+
+    <!-- お店でさがす -->
+    <section class="yk-sec" id="s-shop">
+      <input class="yk-search" id="q2" type="search" placeholder="さがす（例：コットン ピンク）">
+      <div class="yk-chips" id="shopChips"></div>
+      <div class="yk-list" id="catList"></div>
+      <h2 class="yk-h2">お店のページで さがす</h2>
+      <div class="yk-links" id="shopLinks"></div>
+      <p class="yk-note">※ 上の一覧は「いま持っている毛糸」から作った見本です。見つけた毛糸は「持っている」に足すと、ここにも出ます。</p>
+    </section>
+
+    <!-- かうメモ -->
+    <section class="yk-sec" id="s-buy">
+      <div id="buyList"></div>
+      <button class="yk-btn sub wide" id="clearDone" style="margin-top:14px">買ったものを「持っている」に入れる</button>
+    </section>
+  </main>
+
+  <nav class="yk-tabs" id="tabs">
+    <button data-s="have" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M6 8c4 1 8 4 10 10M5 13c3 0 6 2 7 6M10 4.5c3 2 6 6 7.5 11"/></svg>持っている</button>
+    <button data-s="make"><svg viewBox="0 0 24 24"><path d="M5 19 17 7M8 21 20 9"/><circle cx="18.5" cy="5.5" r="1.5"/><circle cx="21" cy="8" r="1"/></svg>作る</button>
+    <button data-s="shop"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>さがす</button>
+    <button data-s="buy"><svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span>かうメモ <span class="yk-badge" id="buyBadge" hidden></span></span></button>
+  </nav>
+</div>
+
+<div class="yk-mask" id="mask"></div>
+<div class="yk-sheet" id="sheet"></div>
+<div class="yk-toast" id="toast"></div>
+
+<script>
+/* ===== 決まり（ここ1か所） ===== */
+const SHOPS = ["ダイソー","キャンドゥ","セリア","ユザワヤ","amuyo","そのほか"];
+const SHOP_LINK = { // お店のページ（見つからないときは Google でお店名＋毛糸）
+  "ダイソー":"https://jp.daisonet.com/search?q=",
+  "キャンドゥ":"https://www.google.com/search?q=キャンドゥ+毛糸+",
+  "セリア":"https://www.google.com/search?q=セリア+毛糸+",
+  "ユザワヤ":"https://www.google.com/search?q=ユザワヤ+毛糸+",
+  "amuyo":"https://www.google.com/search?q=amuyo+表参道+毛糸+"
+};
+const COLOR_GROUPS = [
+  ["白","#f7f3ea"],["ピンク","#f2b8c4"],["赤","#c8283a"],["オレンジ","#f5b38a"],["黄","#d4a72c"],
+  ["緑","#7fa86b"],["青","#5b86c4"],["紫","#b7a3d6"],["茶","#8b6450"],["グレー","#a9a9ad"],["黒","#2b2b33"]
+];
+const THICK = ["極細","中細","合太","並太","極太","超極太","ファー"];
+const MATERIALS = ["コットン","アクリル","ウール","ポリエステル","モヘア","レース糸","ファー","そのほか"];
+// 作るものの目安（並太・大人で何g）。太さ・だれので かける。
+const ITEMS = [
+  {k:"マフラー",g:180},{k:"スヌード",g:130},{k:"ぼうし",g:90},
+  {k:"ミトン",g:70},{k:"くつした",g:100},{k:"ベスト",g:280},
+  {k:"セーター",g:450},{k:"ひざかけ",g:450},{k:"バッグ",g:140},
+  {k:"あみぐるみ",g:30},{k:"コースター",g:12},{k:"ヘアゴム",g:8}
+];
+const SIZES = [["大人",1],["子ども",.65],["赤ちゃん",.4]];
+const THICK_RATE = {"極細":.7,"中細":.8,"合太":.9,"並太":1,"極太":1.2,"超極太":1.35,"ファー":1.3};
+
+/* ===== 最初の在庫（写真から。ちがっていたら直してね） ===== */
+const START = [
+ ["リサイクルコットン","ダイソー","RE3","シェルピンク","#efcfc8","ピンク","コットン","並太",40,2],
+ ["リサイクルコットン","ダイソー","RE11","アップルグリーン","#9fae6a","緑","コットン","並太",40,3,"1玉 使いかけ"],
+ ["リサイクルコットン","ダイソー","RE1","ホワイト","#f4f1ea","白","コットン","並太",40,4,"2玉 使いかけ"],
+ ["リサイクルコットン","ダイソー","RE13","ラベンダー","#bba9d4","紫","コットン","並太",40,2],
+ ["リサイクルコットン","ダイソー","","ブルー","#6a8fc2","青","コットン","並太",40,2,"1玉 使いかけ"],
+ ["もこCAFE","ダイソー","M5","グレー","#b3b5ba","グレー","ポリエステル","ファー",0,2],
+ ["Dream cat（ファー）","そのほか","","グレーミックス","#8e8e93","グレー","ファー","ファー",0,2,"1玉 ほどいてある"],
+ ["Dolls Yarn","ダイソー","","ホワイト","#f6efdc","白","アクリル","合太",30,2],
+ ["Dolls Yarn","ダイソー","","ブラック","#25252b","黒","アクリル","合太",30,2],
+ ["Acrylic Yarn VAVA","ダイソー","","レッド","#b3202f","赤","アクリル","並太",50,2],
+ ["Acrylic Yarn VAVA","ダイソー","","ピーチ","#f6c4a6","オレンジ","アクリル","並太",50,2],
+ ["Acrylic Yarn VAVA","ダイソー","A13","ブルー","#1f5f7a","青","アクリル","並太",50,1],
+ ["アクリル毛糸","ダイソー","","グリーン","#2f5e3e","緑","アクリル","並太",0,1],
+ ["アクリル毛糸","ダイソー","","マスタード","#c99a1f","黄","アクリル","並太",50,2],
+ ["リサイクルレース糸","ダイソー","","モーブパープル","#8a5e6e","紫","レース糸","極細",0,1],
+ ["レース糸","ダイソー","","ホワイト","#ffffff","白","レース糸","極細",0,1],
+ ["グリッターヤーン","ダイソー","","ホワイト","#f5f1e6","白","ポリエステル","並太",0,1],
+ ["SOFT PUPPY COTTON","そのほか","","グリーン","#2e8a63","緑","コットン","並太",0,1],
+ ["（名前なし）","そのほか","","ネイビー","#1e2546","青","アクリル","並太",0,1,"使いかけ"],
+ ["（名前なし）","そのほか","","クリーム","#f1e9d4","白","アクリル","極太",0,1],
+ ["（名前なし）","そのほか","","ブラック","#1c1c22","黒","コットン","並太",0,1,"使いかけ"],
+ ["amuyo モヘア","amuyo","","ホワイト","#fbfaf6","白","モヘア","合太",0,1]
+];
+
+/* ===== しまう（この端末の中だけ） ===== */
+const KEY="yuka-keito-v1";
+let S = load();
+function load(){
+  try{const d=JSON.parse(localStorage.getItem(KEY)); if(d&&d.yarns) return d;}catch(e){}
+  return {yarns:START.map((r,i)=>({id:"y"+i,name:r[0],shop:r[1],code:r[2],colorName:r[3],hex:r[4],group:r[5],mat:r[6],thick:r[7],g:r[8],n:r[9],memo:r[10]||""})),buy:[]};
+}
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){ if(!save.warned){save.warned=1;setTimeout(()=>toast("この開き方では しまえません（見本のため）"),1700);} } }
+
+/* ===== 小道具 ===== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const isLight=h=>{const n=parseInt(h.slice(1),16);return((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000>225};
+const ball=(y,cls="")=>`<span class="yk-ball ${cls} ${/ファー|モヘア/.test(y.mat+y.thick)?"fuzzy":""} ${isLight(y.hex)?"light":""}" style="--c:${y.hex}"></span>`;
+const norm=s=>String(s).toLowerCase().replace(/[ァ-ン]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
+function match(y,q){ if(!q) return true; const t=norm([y.name,y.shop,y.code,y.colorName,y.group,y.mat,y.thick,y.memo].join(" "));
+  return norm(q).split(/\s+/).every(w=>t.includes(w)); }
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),1600);}
+function opt(list,v){return list.map(x=>`<option ${x==v?"selected":""}>${x}</option>`).join("");}
+
+/* ===== もっている ===== */
+let colorF="";
+function renderChips(){
+  $("#colorChips").innerHTML=`<button class="yk-chip ${colorF?"":"on"}" data-c="">ぜんぶ</button>`+
+   COLOR_GROUPS.filter(([g])=>S.yarns.some(y=>y.group==g)).map(([g,h])=>`<button class="yk-chip ${colorF==g?"on":""}" data-c="${g}"><i style="--c:${h}"></i>${g}</button>`).join("");
+}
+function renderHave(){
+  const q=$("#q").value.trim();
+  const list=S.yarns.filter(y=>(!colorF||y.group==colorF)&&match(y,q))
+    .sort((a,b)=>(b.n>0)-(a.n>0)||COLOR_GROUPS.findIndex(c=>c[0]==a.group)-COLOR_GROUPS.findIndex(c=>c[0]==b.group));
+  const tot=list.reduce((s,y)=>s+y.n,0);
+  $("#haveSum").textContent=`${list.length}種類・ぜんぶで ${tot}玉`;
+  $("#haveList").innerHTML=list.length?list.map(y=>`
+   <div class="yk-row ${y.n?"":"yk-zero"}">
+     ${ball(y)}
+     <div class="yk-info" data-edit="${y.id}">
+       <div class="yk-name">${esc(y.colorName)}</div>
+       <div class="yk-meta">${esc(y.name)}${y.code?"（"+esc(y.code)+"）":""}<br><span class="yk-tagx">${esc(y.shop)}</span>${esc(y.mat)}・${esc(y.thick)}${y.memo?"<br>"+esc(y.memo):""}</div>
+     </div>
+     <div class="yk-cnt"><button data-m="${y.id}" aria-label="へらす">−</button><b>${y.n}<small>玉</small></b><button data-p="${y.id}" aria-label="ふやす">＋</button></div>
+   </div>`).join(""):`<div class="yk-empty">見つかりませんでした</div>`;
+}
+$("#q").addEventListener("input",renderHave);
+$("#colorChips").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;colorF=b.dataset.c;renderChips();renderHave();});
+$("#haveList").addEventListener("click",e=>{
+  const p=e.target.closest("[data-p]"),m=e.target.closest("[data-m]"),ed=e.target.closest("[data-edit]");
+  if(p||m){const y=S.yarns.find(y=>y.id==(p||m).dataset[p?"p":"m"]);y.n=Math.max(0,y.n+(p?1:-1));save();renderHave();
+    if(y.n==0) toast(`${y.colorName}がなくなりました。かうメモに入れるなら、さわって「かうメモへ」`);}
+  else if(ed) openEdit(ed.dataset.edit);
+});
+$("#addBtn").onclick=()=>openEdit(null);
+
+/* ===== 入力シート ===== */
+let pickHex="";
+function openEdit(id){
+  const y=id?S.yarns.find(y=>y.id==id):{name:"",shop:"ダイソー",code:"",colorName:"",hex:"#f2b8c4",group:"ピンク",mat:"コットン",thick:"並太",g:40,n:1,memo:""};
+  pickHex=y.hex;
+  $("#sheet").innerHTML=`
+   <h2>${ball(y,"big").replace("yk-ball","yk-ball\" id=\"pv")}${id?"毛糸を直す":"毛糸を足す"}</h2>
+   <label class="yk-f"><span>色の名前</span><input id="e-cn" value="${esc(y.colorName)}" placeholder="例：シェルピンク"></label>
+   <div class="yk-f"><span>色の仲間</span><div class="yk-colors" id="e-col">${COLOR_GROUPS.map(([g,h])=>`<button type="button" data-g="${g}" data-h="${h}" style="--c:${h}" class="${y.group==g?"on":""}" aria-label="${g}"></button>`).join("")}</div></div>
+   <label class="yk-f"><span>ちょうどの色（えらべます）</span><input type="color" id="e-hex" value="${y.hex}" style="padding:2px;height:46px"></label>
+   <label class="yk-f"><span>毛糸の名前</span><input id="e-name" value="${esc(y.name)}" placeholder="例：リサイクルコットン"></label>
+   <div class="yk-two">
+    <label class="yk-f"><span>お店</span><select id="e-shop">${opt(SHOPS,y.shop)}</select></label>
+    <label class="yk-f"><span>品番</span><input id="e-code" value="${esc(y.code)}" placeholder="例：RE3"></label>
+    <label class="yk-f"><span>そざい</span><select id="e-mat">${opt(MATERIALS,y.mat)}</select></label>
+    <label class="yk-f"><span>太さ</span><select id="e-thick">${opt(THICK,y.thick)}</select></label>
+    <label class="yk-f"><span>1玉の重さ（g）</span><input id="e-g" type="number" inputmode="numeric" value="${y.g||""}" placeholder="例：40"></label>
+    <label class="yk-f"><span>玉の数</span><input id="e-n" type="number" inputmode="numeric" value="${y.n}"></label>
+   </div>
+   <label class="yk-f"><span>メモ</span><input id="e-memo" value="${esc(y.memo)}" placeholder="例：1玉 使いかけ"></label>
+   <div class="yk-acts">${id?`<button class="yk-btn sub" id="e-buy">かうメモへ</button>`:""}<button class="yk-btn" id="e-save">しまう</button></div>
+   ${id?`<button class="yk-del" id="e-del">この毛糸を消す</button>`:""}`;
+  $("#e-col").onclick=e=>{const b=e.target.closest("[data-g]");if(!b)return;
+    document.querySelectorAll("#e-col button").forEach(x=>x.classList.toggle("on",x==b));
+    pickHex=b.dataset.h;$("#e-hex").value=pickHex;$("#pv").style.setProperty("--c",pickHex);};
+  $("#e-hex").oninput=e=>{pickHex=e.target.value;$("#pv").style.setProperty("--c",pickHex);};
+  $("#e-save").onclick=()=>{
+    const g=document.querySelector("#e-col .on");
+    const v={name:$("#e-name").value.trim()||"（名前なし）",shop:$("#e-shop").value,code:$("#e-code").value.trim(),
+      colorName:$("#e-cn").value.trim()||"（色の名前なし）",hex:pickHex,group:g?g.dataset.g:y.group,mat:$("#e-mat").value,
+      thick:$("#e-thick").value,g:+$("#e-g").value||0,n:Math.max(0,+$("#e-n").value||0),memo:$("#e-memo").value.trim()};
+    if(id) Object.assign(y,v); else S.yarns.push({id:"y"+Date.now(),...v});
+    save();closeSheet();renderChips();renderHave();toast("しまいました");};
+  if(id){
+    $("#e-buy").onclick=()=>{addBuy(y,1);closeSheet();};
+    $("#e-del").onclick=()=>{if(confirm(`「${y.colorName} ${y.name}」を消しますか？`)){S.yarns=S.yarns.filter(x=>x!==y);save();closeSheet();renderChips();renderHave();}};
+  }
+  $("#mask").classList.add("on");$("#sheet").classList.add("on");
+}
+function closeSheet(){$("#mask").classList.remove("on");$("#sheet").classList.remove("on");}
+$("#mask").onclick=closeSheet;
+
+/* ===== 作る ===== */
+let mk={item:"マフラー",size:"大人",thick:"並太"};
+function seg(el,list,key){$(el).innerHTML=list.map(v=>`<button class="yk-chip ${mk[key]==v?"on":""}" data-v="${v}">${v}</button>`).join("");
+  $(el).onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;mk[key]=b.dataset.v;renderMake();};}
+function renderMake(){
+  $("#itemGrid").innerHTML=ITEMS.map(i=>`<button class="yk-pick ${mk.item==i.k?"on":""}" data-i="${i.k}">${i.k}</button>`).join("");
+  seg("#sizeSeg",SIZES.map(s=>s[0]),"size"); seg("#thickSeg",THICK,"thick");
+  const it=ITEMS.find(i=>i.k==mk.item), sz=SIZES.find(s=>s[0]==mk.size)[1];
+  const need=Math.round(it.g*sz*THICK_RATE[mk.thick]*1.1/5)*5; // 1割よゆう
+  const mine=S.yarns.filter(y=>y.thick==mk.thick&&y.n>0);
+  const rows=mine.map(y=>{const g=y.g||40,have=g*y.n,need_n=Math.ceil(need/g),ok=have>=need;
+    return {y,ok,txt:ok?`<span class="yk-ok">○ 足りる</span>（${y.n}玉もっている）`:`<span class="yk-ng">△ あと${need_n-y.n}玉</span>（${y.n}玉もっている）`,need_n};})
+    .sort((a,b)=>b.ok-a.ok);
+  $("#makeResult").innerHTML=`
+    <div class="yk-note">${mk.size}の${mk.item}（${mk.thick}）に いるのは</div>
+    <div class="yk-big">約 ${need} g</div>
+    <div class="yk-note">40g玉なら <b>${Math.ceil(need/40)}玉</b>・50g玉なら <b>${Math.ceil(need/50)}玉</b>（1割よゆうを入れた目安です。本やレシピに書いてあれば、そちらを見てね）</div>
+    <h2 class="yk-h2">持っている${mk.thick}の毛糸</h2>
+    <div class="yk-list">${rows.length?rows.map(r=>`
+      <div class="yk-row">${ball(r.y)}<div class="yk-info"><div class="yk-name">${esc(r.y.colorName)}　<span style="font-weight:500">${esc(r.y.name)}</span></div>
+      <div class="yk-meta">${r.txt}</div></div>
+      ${r.ok?"":`<button class="yk-btn sub" style="padding:0 12px;min-height:44px" data-buy="${r.y.id}" data-k="${r.need_n-r.y.n}">かうメモへ</button>`}</div>`).join("")
+      :`<div class="yk-empty">${mk.thick}の毛糸は いま持っていません</div>`}</div>`;
+}
+$("#itemGrid").onclick=e=>{const b=e.target.closest("[data-i]");if(!b)return;mk.item=b.dataset.i;renderMake();};
+$("#makeResult").onclick=e=>{const b=e.target.closest("[data-buy]");if(!b)return;addBuy(S.yarns.find(y=>y.id==b.dataset.buy),+b.dataset.k);};
+
+/* ===== さがす ===== */
+let shopF="";
+function renderShop(){
+  $("#shopChips").innerHTML=`<button class="yk-chip ${shopF?"":"on"}" data-s="">ぜんぶ</button>`+SHOPS.slice(0,5).map(s=>`<button class="yk-chip ${shopF==s?"on":""}" data-s="${s}">${s}</button>`).join("");
+  const q=$("#q2").value.trim();
+  const list=S.yarns.filter(y=>(!shopF||y.shop==shopF)&&match(y,q));
+  $("#catList").innerHTML=list.length?list.map(y=>`
+   <div class="yk-row">${ball(y)}<div class="yk-info"><div class="yk-name">${esc(y.name)}　${esc(y.colorName)}</div>
+   <div class="yk-meta"><span class="yk-tagx">${esc(y.shop)}</span>${y.code?"品番 "+esc(y.code)+"・":""}${esc(y.mat)}・${esc(y.thick)}${y.g?"・"+y.g+"g":""}</div></div>
+   <button class="yk-btn sub" style="padding:0 12px;min-height:44px" data-buy="${y.id}">かうメモへ</button></div>`).join("")
+   :`<div class="yk-empty">持っている中には ありません。<br>下のボタンで お店のページを さがせます。</div>`;
+  const kw=encodeURIComponent(q||"毛糸");
+  $("#shopLinks").innerHTML=Object.entries(SHOP_LINK).filter(([s])=>!shopF||s==shopF).map(([s,u])=>`<a href="${u}${kw}" target="_blank" rel="noopener">${s}で「${esc(q||"毛糸")}」</a>`).join("");
+}
+$("#q2").addEventListener("input",renderShop);
+$("#shopChips").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;shopF=b.dataset.s;renderShop();};
+$("#catList").onclick=e=>{const b=e.target.closest("[data-buy]");if(b)addBuy(S.yarns.find(y=>y.id==b.dataset.buy),1);};
+
+/* ===== かうメモ ===== */
+function addBuy(y,k){
+  const b=S.buy.find(b=>b.id==y.id);
+  if(b) b.k+=k; else S.buy.push({id:y.id,k,done:false});
+  save();renderBadge();toast(`かうメモに入れました（${y.colorName} ${k}玉）`);
+}
+function renderBadge(){const n=S.buy.filter(b=>!b.done).length,el=$("#buyBadge");el.hidden=!n;el.textContent=n;}
+function renderBuy(){
+  if(!S.buy.length){$("#buyList").innerHTML=`<div class="yk-empty">かうものは ありません</div>`;$("#clearDone").hidden=true;return;}
+  $("#clearDone").hidden=!S.buy.some(b=>b.done);
+  $("#buyList").innerHTML=SHOPS.map(s=>{
+    const items=S.buy.map(b=>({b,y:S.yarns.find(y=>y.id==b.id)})).filter(x=>x.y&&x.y.shop==s);
+    if(!items.length) return "";
+    return `<div class="yk-shop"><h3>${s}</h3>${items.map(({b,y})=>`
+      <label class="yk-check ${b.done?"done":""}"><input type="checkbox" data-done="${b.id}" ${b.done?"checked":""}>${ball(y)}
+      <div class="yk-info"><div class="yk-name">${esc(y.colorName)} ${esc(y.name)}</div><div class="yk-meta">${y.code?"品番 "+esc(y.code)+"・":""}${b.k}玉</div></div>
+      <button class="yk-x" data-rm="${b.id}" aria-label="消す">×</button></label>`).join("")}</div>`;
+  }).join("");
+}
+$("#buyList").onclick=e=>{
+  const rm=e.target.closest("[data-rm]");if(rm){e.preventDefault();S.buy=S.buy.filter(b=>b.id!=rm.dataset.rm);save();renderBuy();renderBadge();}
+};
+$("#buyList").onchange=e=>{const c=e.target.closest("[data-done]");if(!c)return;S.buy.find(b=>b.id==c.dataset.done).done=c.checked;save();renderBuy();renderBadge();};
+$("#clearDone").onclick=()=>{let t=0;S.buy.filter(b=>b.done).forEach(b=>{const y=S.yarns.find(y=>y.id==b.id);if(y){y.n+=b.k;t+=b.k;}});
+  S.buy=S.buy.filter(b=>!b.done);save();renderBuy();renderBadge();toast(`${t}玉を「持っている」に入れました`);};
+
+/* ===== 控え（書き出し・読みこみ） ===== */
+const BK_DAYS=14; // これより古いと「控え」ボタンに色が付く
+function daysSince(t){return t?Math.floor((Date.now()-t)/864e5):null;}
+function renderBk(){const d=daysSince(S.bkAt);$("#bkBtn").classList.toggle("due",d===null||d>=BK_DAYS);}
+function stamp(){const d=new Date(),z=n=>String(n).padStart(2,"0");return `${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}`;}
+async function exportBk(){
+  S.bkAt=Date.now();save();renderBk();
+  const blob=new Blob([JSON.stringify({app:"yuka-keito",v:1,at:new Date().toISOString(),yarns:S.yarns,buy:S.buy},null,1)],{type:"application/json"});
+  const name=`毛糸の控え_${stamp()}.json`, file=new File([blob],name,{type:"application/json"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:name});toast("控えを作りました");return;}catch(e){if(e.name=="AbortError")return;}
+  }
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),3000);toast("控えを作りました");
+}
+function importBk(f){
+  const r=new FileReader();
+  r.onload=()=>{let d;try{d=JSON.parse(r.result);}catch(e){}
+    if(!d||d.app!="yuka-keito"||!Array.isArray(d.yarns)||!d.yarns.length){toast("この控えは 読めませんでした");return;}
+    const when=new Date(d.at).toLocaleDateString("ja-JP");
+    if(!confirm(`${when}の控え（${d.yarns.length}種類）に もどします。いまの中身は この控えに入れかわります。よいですか？`))return;
+    S={yarns:d.yarns,buy:Array.isArray(d.buy)?d.buy:[],bkAt:Date.now()};save();closeSheet();
+    renderChips();renderHave();renderBadge();renderBk();toast("控えから もどしました");};
+  r.readAsText(f);
+}
+$("#bkBtn").onclick=()=>{
+  const d=daysSince(S.bkAt);
+  $("#sheet").innerHTML=`<h2>控え</h2>
+   <p class="yk-note" style="margin:0 0 12px">${d===null?"まだ控えを作っていません。":d==0?"きょう 控えを作りました。":`前の控えは ${d}日前です。`}<br>
+   控えを「ファイル」アプリ（iCloud Drive）にしまっておくと、iPhone を変えても もどせます。</p>
+   <button class="yk-btn wide" id="bk-out">控えを作る（書き出す）</button>
+   <label class="yk-btn sub wide" style="display:flex;align-items:center;justify-content:center;margin-top:10px">控えから もどす<input type="file" id="bk-in" accept=".json,application/json" hidden></label>`;
+  $("#bk-out").onclick=exportBk;
+  $("#bk-in").onchange=e=>{if(e.target.files[0])importBk(e.target.files[0]);};
+  $("#mask").classList.add("on");$("#sheet").classList.add("on");
+};
+
+/* ===== タブ ===== */
+$("#tabs").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;
+  document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x==b));
+  document.querySelectorAll(".yk-sec").forEach(s=>s.classList.toggle("on",s.id=="s-"+b.dataset.s));
+  ({have:()=>{renderChips();renderHave()},make:renderMake,shop:renderShop,buy:renderBuy})[b.dataset.s]();
+  scrollTo(0,0);};
+
+renderChips();renderHave();renderBadge();renderBk();
+</script>
+</body>
+</html>
