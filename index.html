@@ -101,7 +101,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 /* 下のタブ */
 .yk-tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1.5px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:7}
-.yk-tabs button{flex:1;max-width:140px;height:64px;border:none;background:none;font-size:13px;color:var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
+.yk-tabs button{flex:1;max-width:140px;height:64px;border:none;background:none;font-size:14px;white-space:nowrap;padding:0;color:var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
 .yk-tabs svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .yk-tabs button.on{color:var(--main);font-weight:700}
 .yk-badge[hidden]{display:none}
@@ -171,6 +171,102 @@ button,input,select,textarea{font:inherit;color:inherit}
 .yk-ph-big img{width:100%;max-height:56vh;object-fit:contain;display:block}
 .yk-ph-pt{white-space:pre-wrap;line-height:1.7;margin:4px 2px 12px;font-size:15px}
 .yk-ph-svg{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* ===== 配色：開いているあいだは 1画面（スクロールなし） ===== */
+body.yk-hs-on{overflow:hidden}
+body.yk-hs-on .yk-main{padding:0}
+#s-color.on{position:fixed;left:0;right:0;max-width:560px;margin:0 auto;top:var(--hs-top,62px);bottom:calc(64px + env(safe-area-inset-bottom));display:flex;flex-direction:column;background:#fff;z-index:4;-webkit-user-select:none;user-select:none}
+.yk-btn:disabled{opacity:.45}
+/* ===== 配色（このページだけの部品。頭は yk-hs） ===== */
+.yk-hs-i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* 上：形・案 */
+.yk-hs-top{flex:none;display:flex;align-items:center;gap:6px;padding:8px 10px 6px}
+.yk-hs-shape{flex:1;min-width:0;min-height:44px;display:flex;align-items:center;gap:4px;border:none;background:none;font-size:18px;font-weight:700;cursor:pointer;padding:0 4px;text-align:left}
+.yk-hs-shape span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.yk-hs-seg{display:flex;border:1.5px solid var(--line);border-radius:14px;overflow:hidden;flex:none;background:#fff}
+.yk-hs-seg button{min-width:44px;height:44px;border:none;background:#fff;font-size:15px;cursor:pointer;padding:0 6px;display:flex;align-items:center;justify-content:center;gap:4px}
+.yk-hs-seg button+button{border-left:1.5px solid var(--line)}
+.yk-hs-seg button.on{background:var(--main);color:#fff;font-weight:700}
+/* まん中：絵 */
+.yk-hs-view{flex:1;min-height:150px;position:relative;margin:0 10px;border-radius:20px;background:#f7f4f1;overflow:hidden}
+.yk-hs-one{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.yk-hs-cv{position:relative;height:100%;aspect-ratio:1;max-width:100%}
+.yk-hs-cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
+.yk-hs-glow{pointer-events:none;opacity:0}
+.yk-hs-glow.on{animation:ykhsGlow 1.4s ease-out}
+@keyframes ykhsGlow{0%,40%{opacity:1}100%{opacity:0}}
+.yk-hs-tag{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:rgba(255,255,255,.94);border-radius:16px;padding:4px 12px;font-size:14px;font-weight:700;color:#8f2f45;pointer-events:none;opacity:0;transition:opacity .25s;white-space:nowrap}
+.yk-hs-tag.on{opacity:1}
+.yk-hs-three{position:absolute;inset:0;display:none;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 8px 60px;align-content:center}
+.yk-hs-three.on{display:grid}
+.yk-hs-three button{border:1.5px solid var(--line);border-radius:14px;background:#fff;padding:2px;cursor:pointer;font-size:14px}
+.yk-hs-three button.on{border:2.5px solid var(--main)}
+.yk-hs-three canvas{width:100%;aspect-ratio:1;display:block;border-radius:10px}
+.yk-hs-three b{display:block;line-height:1.3}
+.yk-hs-three small{display:block;font-size:14px;color:var(--sub);line-height:1.3}
+.yk-hs-float{position:absolute;bottom:8px;display:flex;gap:6px}
+.yk-hs-float.l{left:8px}.yk-hs-float.r{right:8px}
+.yk-hs-fb{min-height:44px;min-width:44px;border-radius:22px;border:1.5px solid var(--line);background:rgba(255,255,255,.95);display:flex;align-items:center;gap:5px;padding:0 12px;font-size:14px;cursor:pointer;box-shadow:0 2px 6px rgba(60,40,30,.08)}
+.yk-hs-fb.on{border-color:var(--main);color:#8f2f45;font-weight:700}
+/* 下：えらび中の部分 */
+.yk-hs-info{flex:none;display:flex;align-items:center;gap:4px;padding:6px 10px 2px;min-height:56px}
+.yk-hs-st{width:44px;height:44px;border-radius:50%;border:none;background:none;padding:0;cursor:pointer;position:relative;flex:none;display:flex;align-items:center;justify-content:center}
+.yk-hs-st .yk-ball{width:38px;height:38px}
+.yk-hs-st.on::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:3px solid var(--main)}
+.yk-hs-txt{flex:1;min-width:0;font-size:14px;line-height:1.4;padding-left:4px}
+.yk-hs-txt b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yk-hs-txt span{display:block;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yk-hs-amt{flex:none;min-height:44px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-size:14px;padding:0 8px;cursor:pointer;line-height:1.25}
+.yk-hs-row{flex:none;display:flex;align-items:center;gap:6px;padding:2px 10px}
+.yk-hs-parts{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.yk-hs-parts::-webkit-scrollbar{display:none}
+.yk-hs-part{flex:none;min-height:44px;min-width:44px;border-radius:22px;border:1.5px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;font-size:14px;cursor:pointer;white-space:nowrap}
+.yk-hs-part .yk-ball{width:28px;height:28px}
+.yk-hs-part.on{border:2.5px solid var(--main);background:var(--mainSoft);color:#8f2f45;font-weight:700}
+/* いちばん下：毛糸のならび */
+.yk-hs-yarns{flex:none;display:grid;grid-template-rows:repeat(2,54px);grid-auto-flow:column;grid-auto-columns:62px;gap:4px;overflow-x:auto;scrollbar-width:none;padding:4px 10px 6px}
+.yk-hs-yarns::-webkit-scrollbar{display:none}
+.yk-hs-y{border:none;background:none;border-radius:12px;padding:2px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:14px;line-height:1.2;position:relative}
+.yk-hs-y .yk-ball{width:32px;height:32px}
+.yk-hs-y span{max-width:60px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yk-hs-y.on{background:var(--mainSoft);color:#8f2f45;font-weight:700}
+.yk-hs-y.on .yk-ball{outline:3px solid var(--main);outline-offset:2px}
+.yk-hs-y.zero{opacity:.5}
+.yk-hs-rain{width:32px;height:32px;border-radius:50%;background:conic-gradient(#e06060,#e6c25a,#8fb06e,#5bb0ad,#5b86c4,#9a7cc6,#e98a9b,#e06060)}
+/* シート（絵が見えるように低め） */
+.yk-hs-mask{position:fixed;inset:0;background:rgba(60,45,40,.08);display:none;z-index:20}
+.yk-hs-mask.on{display:block}
+.yk-hs-sheet{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -4px 20px rgba(60,40,30,.15);padding:8px 16px calc(14px + env(safe-area-inset-bottom));max-height:52vh;overflow:auto;transform:translateY(105%);transition:transform .22s;z-index:21}
+.yk-hs-sheet.on{transform:none}
+.yk-hs-sh{display:flex;align-items:center;gap:10px}
+.yk-hs-sh h2{font-size:17px;margin:0;flex:1}
+.yk-hs-x{width:44px;height:44px;border:none;background:none;color:var(--sub);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.yk-hs-moods{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:4px}
+.yk-hs-moods button{min-height:60px;border:1.5px solid var(--line);border-radius:14px;background:#fff;font-size:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px 0}
+.yk-hs-moods i{display:flex;gap:2px}.yk-hs-moods u{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.yk-hs-moods button.on{border-color:var(--main);background:var(--mainSoft);color:#8f2f45;font-weight:700}
+.yk-hs-own{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:6px;font-size:14px;cursor:pointer}
+.yk-hs-own input{width:24px;height:24px;accent-color:var(--main)}
+.yk-hs-sl{display:grid;grid-template-columns:5.2em 1fr;align-items:center;gap:0 8px}
+.yk-hs-sl b{font-size:14px}
+.yk-hs-sl input{width:100%;height:44px;accent-color:var(--main)}
+.yk-hs-sl small{grid-column:2;display:flex;justify-content:space-between;font-size:14px;color:var(--sub);margin:-8px 0 4px}
+.yk-hs-two{display:flex;gap:8px;margin-top:6px}.yk-hs-two .yk-btn{flex:1;min-height:44px;font-size:14px;padding:0 8px}
+.yk-hs-shapes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px}
+.yk-hs-shapes button{border:1.5px solid var(--line);border-radius:14px;background:#fff;padding:3px 2px 4px;cursor:pointer;font-size:14px;line-height:1.3}
+.yk-hs-shapes button.on{border:2.5px solid var(--main);background:var(--mainSoft);color:#8f2f45;font-weight:700}
+.yk-hs-shapes canvas{width:100%;aspect-ratio:1;border-radius:10px;display:block}
+.yk-hs-free{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.yk-hs-free button{width:44px;height:44px;border-radius:50%;border:2px solid #fff;outline:1.5px solid var(--line);background:var(--c);cursor:pointer}
+.yk-hs-free button.on{outline:3px solid var(--main)}
+.yk-hs-pick{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;min-height:44px}
+.yk-hs-pick input{width:56px;height:44px;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:2px}
+.yk-hs-tbl{width:100%;border-collapse:collapse;font-size:14px}
+.yk-hs-tbl td{padding:7px 4px;border-top:1px solid var(--line);vertical-align:middle;line-height:1.45}
+.yk-hs-tbl tr:first-child td{border-top:none}
+.yk-hs-tbl td.r{text-align:right;white-space:nowrap}
+.yk-hs-tbl tr.use td{font-weight:700;color:#8f2f45}
+.yk-hs-tbl .yk-ball{width:30px;height:30px}
+.yk-hs-h3{font-size:15px;margin:12px 2px 4px}
 </style>
 </head>
 <body>
@@ -228,6 +324,29 @@ button,input,select,textarea{font:inherit;color:inherit}
     </section>
 
     <!-- かうメモ -->
+    <!-- 配色（シミュレーション） -->
+    <section class="yk-sec" id="s-color">
+  <div class="yk-hs-top">
+    <button class="yk-hs-shape" id="shapeBtn" aria-label="作品の形をかえる"><span id="shapeName"></span><svg class="yk-hs-i" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div class="yk-hs-seg" id="plans" role="group" aria-label="案"></div>
+    <div class="yk-hs-seg"><button id="cmp" aria-label="3つの案をならべる"><svg class="yk-hs-i" viewBox="0 0 24 24"><rect x="3" y="5" width="5" height="14" rx="1.5"/><rect x="9.5" y="5" width="5" height="14" rx="1.5"/><rect x="16" y="5" width="5" height="14" rx="1.5"/></svg></button></div>
+  </div>
+
+  <div class="yk-hs-view" id="view">
+    <div class="yk-hs-one" id="one"><div class="yk-hs-cv" id="cvBox"><canvas id="cv" width="600" height="600" aria-label="作品の絵（部分をおすと、その部分をえらべます）"></canvas><canvas id="glow" class="yk-hs-glow" width="600" height="600"></canvas></div></div>
+    <div class="yk-hs-three" id="three"></div>
+    <div class="yk-hs-tag" id="tag"></div>
+    <div class="yk-hs-float l"><button class="yk-hs-fb" id="bAuto"><svg class="yk-hs-i" viewBox="0 0 24 24"><path d="m4 20 11-11M14 3v3M19 8h-3M17.5 4.5l-2 2M20 12l-1.5.5M11 4l.5 1.5"/></svg>おまかせ</button></div>
+    <div class="yk-hs-float r"><button class="yk-hs-fb" id="bAdj"><svg class="yk-hs-i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>微調整</button></div>
+  </div>
+
+  <div class="yk-hs-info" id="info"></div>
+  <div class="yk-hs-row">
+    <div class="yk-hs-parts" id="parts"></div>
+    <div class="yk-hs-seg" id="nSeg" role="group" aria-label="本数"></div>
+  </div>
+  <div class="yk-hs-yarns" id="yarns"></div>
+    </section>
     <section class="yk-sec" id="s-buy">
       <div id="buyList"></div>
       <button class="yk-btn sub wide" id="clearDone" style="margin-top:14px">買ったものを「持っている」に入れる</button>
@@ -237,6 +356,7 @@ button,input,select,textarea{font:inherit;color:inherit}
   <nav class="yk-tabs" id="tabs">
     <button data-s="have" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M6 8c4 1 8 4 10 10M5 13c3 0 6 2 7 6M10 4.5c3 2 6 6 7.5 11"/></svg>持っている</button>
     <button data-s="make"><svg viewBox="0 0 24 24"><path d="M5 19 17 7M8 21 20 9"/><circle cx="18.5" cy="5.5" r="1.5"/><circle cx="21" cy="8" r="1"/></svg>作る</button>
+    <button data-s="color"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 1.6-2.1-.5-1.3.4-2.4 1.8-2.4H18a3 3 0 0 0 3-3c0-5.5-4-10.5-9-10.5z"/><circle cx="7.5" cy="11" r="1.3"/><circle cx="10.5" cy="7" r="1.3"/><circle cx="15.5" cy="7.5" r="1.3"/></svg>配色</button>
     <button data-s="shop"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>さがす</button>
     <button data-s="buy"><svg viewBox="0 0 24 24"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span>かうメモ <span class="yk-badge" id="buyBadge" hidden></span></span></button>
   </nav>
@@ -245,6 +365,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 <div class="yk-mask" id="mask"></div>
 <div class="yk-sheet" id="sheet"></div>
 <div class="yk-toast" id="toast"></div>
+<div class="yk-hs-mask" id="hsMask"></div>
+<div class="yk-hs-sheet" id="hsSheet"></div>
 
 <script>
 /* ===== 決まり（ここ1か所） ===== */
@@ -625,7 +747,8 @@ $("#bkBtn").onclick=()=>{
 $("#tabs").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;
   document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x==b));
   document.querySelectorAll(".yk-sec").forEach(s=>s.classList.toggle("on",s.id=="s-"+b.dataset.s));
-  ({have:()=>{renderChips();renderHave()},make:renderMakeTab,shop:()=>{loadStore();renderShop();},buy:renderBuy})[b.dataset.s]();
+  if(b.dataset.s!=="color")HS.close();
+  ({have:()=>{renderChips();renderHave()},make:renderMakeTab,color:HS.open,shop:()=>{loadStore();renderShop();},buy:renderBuy})[b.dataset.s]();
   scrollTo(0,0);};
 
 /* ===== 作ったもの（写真の記録）：写真は IndexedDB、localStorage には入れない ===== */
@@ -736,6 +859,290 @@ async function importPh(d){
   catch(e){toast("写真帳に 入れられませんでした");return;}
   closeSheet();if(mkMode=="mine")renderMine();toast("写真帳を もどしました");
 }
+
+/* ===== 配色シミュレーション（下の帯「配色」）：本体の S.yarns を読むだけ。絵は haishoku_img.json を開いたときに読む ===== */
+const HS=(()=>{
+const HS_IMG={};
+/* ===== 決まり（ここ1か所） ===== */
+const STRAND = {1:{amt:1,label:"1本どり"},2:{amt:1.5,label:"2本どり"},3:{amt:2,label:"3本どり"}};
+const THICK_W = [["極細",1],["中細",1.6],["合太",2.2],["並太",3],["極太",5.5],["超極太",7.5],["ジャンボ",11]];
+const THICK_IN = {"極細":1,"中細":1.6,"合太":2.2,"並太":3,"極太":5.5,"超極太":7.5,"ファー":4};
+const HOOK = {"極細":"2/0〜3/0号","中細":"3/0〜4/0号","合太":"4/0〜5/0号","並太":"5/0〜7/0号","極太":"7/0〜8/0号","超極太":"8/0〜10/0号","ジャンボ":"10/0号〜ジャンボ針"};
+const FEEL = {1:"いつもの手ざわり",2:"ふっくら厚い・色がまざって まだらに",3:"かたく しっかり・ざっくり大きな目"};
+const FREE = ["#ffffff","#f4ecdc","#e8d7c3","#c9b8a6","#8b6450","#5a4034","#2b2b33","#9a9aa0",
+  "#f6c9cf","#e98a9b","#c8283a","#8e2236","#f8cfae","#ef9a5a","#e6c25a","#c99a1f",
+  "#cfe0b4","#8fb06e","#2f5e3e","#a9d6d2","#5bb0ad","#b9cde8","#5b86c4","#1e2546","#d6c8ea","#9a7cc6","#5c3d7a"];
+// 作品の形。parts の4つ目＝絵の目じるしの色（0赤・1緑・2青・3黄）。g は1本どりの目安
+const SHAPES = [
+  {k:"bucket",name:"バケットハット",from:"No.2",parts:[["hon","本体",55,0],["bor","ボーダー",40,1],["tsuba","つば",25,2]],
+   def:{hon:"y2",bor:"y1",tsuba:"y2"}},
+  {k:"beanie",name:"ボーダーのビーニー",from:"No.4",parts:[["hon","本体",100,0],["bor","ボーダー",35,1],["fuchi","ふち",40,2],["pon","ぽんぽん",15,3]],
+   def:{hon:"y10",bor:"y2",fuchi:"y4",pon:"y2"}},
+  {k:"granny",name:"グラニースクエア",from:"No.27",parts:[["c","まん中",2,0],["r2","2段目",3,1],["r3","3段目",3,2],["fuchi","ふち",5,3]],
+   def:{c:"y9",r2:"y10",r3:"y0",fuchi:"y2"}},
+  {k:"tote",name:"波もようトート",from:"No.28",parts:[["w1","1色目",27,0],["w2","2色目",27,1],["w3","3色目",27,2],["w4","4色目",27,3]],
+   def:{w1:"y4",w2:"y11",w3:"y2",w4:"y18"}},
+  {k:"kin",name:"巾着",from:"No.24",parts:[["hon","本体",40,0],["fuchi","ふち",10,1],["himo","ひも",5,2]],
+   def:{hon:"y3",fuchi:"y2",himo:"y2"}},
+  {k:"muffler",name:"マフラー",from:"No.18",parts:[["hon","本体",130,0],["bor","ボーダー",20,1],["fusa","フリンジ",10,2]],
+   def:{hon:"y1",bor:"y2",fusa:"y2"}},
+  {k:"arm",name:"アームウォーマー",from:"No.17",parts:[["hon","本体",40,0],["fuchi","ふち",6,1]],
+   def:{hon:"y10",fuchi:"y9"}},
+  {k:"crusher",name:"クラッシャーハット",from:"No.3",parts:[["hon","本体",100,0],["sen","線",10,1]],
+   def:{hon:"y13",sen:"y18"}},
+  {k:"bonnet",name:"ボンネット",from:"No.11",parts:[["hon","本体",110,0],["fuchi","ふち",10,1],["himo","ひも",10,2]],
+   def:{hon:"y13",fuchi:"y2",himo:"y2"}},
+  {k:"hood",name:"リボンフード",from:"No.16",parts:[["hon","本体",100,0],["ori","折り返し",45,1],["ribbon","リボン",30,2]],
+   def:{hon:"y2",ori:"y0",ribbon:"y9"}},
+  {k:"mandala",name:"マンダラコースター",from:"No.20",parts:[["c","まん中",8,0],["mawari","まわり",6,1],["fuchi","ふち",5,2]],
+   def:{c:"y0",mawari:"y3",fuchi:"y2"}},
+  {k:"african",name:"アフリカンフラワー",from:"No.25",parts:[["hana","花",4,0],["c","まん中",2,3],["ha","葉",3,1],["mawari","まわり",5,2]],
+   def:{hana:"y0",c:"y13",ha:"y1",mawari:"y2"}},
+  {k:"sheep",name:"ひつじの巾着",from:"No.22",parts:[["hon","体",30,0],["kao","顔と足",10,1],["himo","ひも",3,2]],
+   def:{hon:"y2",kao:"y8",himo:"y2"}},
+  {k:"tree",name:"ツリーの小物入れ",from:"No.5",parts:[["ki","木",34,0],["hachi","はち",18,1],["yuki","雪",6,2],["hoshi","星",3,3]],
+   def:{ki:"y12",hachi:"y9",yuki:"y2",hoshi:"y13"}},
+  {k:"mesh",name:"方眼編みバッグ",from:"No.21",parts:[["hon","本体",100,0],["te","持ち手",15,1],["fuchi","ふち",5,2]],
+   def:{hon:"y2",te:"y8",fuchi:"y8"}}
+];
+const AUTO = [["warm","暖色"],["cool","寒色"],["same","同系色"],["comp","補色"],["pastel","パステル"]];
+const STAGE = [247,244,241]; // 絵の地の色
+
+const yarnById = id => S.yarns.find(y=>y.id===id);
+
+/* ===== 小道具 ===== */
+function rnd(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function h2rgb(h){const n=parseInt(h.slice(1),16);return[n>>16,(n>>8)&255,n&255];}
+function rgb2h(r,g,b){return"#"+[r,g,b].map(v=>clamp(Math.round(v),0,255).toString(16).padStart(2,"0")).join("");}
+function h2hsl(h){let[r,g,b]=h2rgb(h).map(v=>v/255);const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let H=0,S=0,L=(mx+mn)/2;
+  if(mx!==mn){const d=mx-mn;S=L>.5?d/(2-mx-mn):d/(mx+mn);H=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;H*=60;}return[H,S*100,L*100];}
+function hsl2h(H,S,L){H=((H%360)+360)%360;S=clamp(S,0,100)/100;L=clamp(L,0,100)/100;const k=n=>(n+H/30)%12,a=S*Math.min(L,1-L);
+  const f=n=>L-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));return rgb2h(f(0)*255,f(8)*255,f(4)*255);}
+function lab(h){let[r,g,b]=h2rgb(h).map(v=>{v/=255;return v>.04045?((v+.055)/1.055)**2.4:v/12.92;});
+  let x=(r*.4124+g*.3576+b*.1805)/.95047,y=r*.2126+g*.7152+b*.0722,z=(r*.0193+g*.1192+b*.9505)/1.08883;
+  const f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;return[116*f(y)-16,500*(f(x)-f(y)),200*(f(y)-f(z))];}
+const dist=(a,b)=>{const p=lab(a),q=lab(b);return Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2]);};
+const isLight=h=>{const[r,g,b]=h2rgb(h);return(r*299+g*587+b*114)/1000>225};
+const fuzzy=y=>y&&/ファー|モヘア/.test((y.mat||"")+(y.thick||""));
+const ballHTML=(hexes,fz)=>{const c=hexes[0];
+  const bg=hexes.length>1?`background:repeating-linear-gradient(115deg,${hexes.map((h,i)=>`${h} ${i*4}px ${(i+1)*4}px`).join(",")}),radial-gradient(circle at 35% 30%,rgba(255,255,255,.5),transparent 55%);`:"";
+  return `<span class="yk-ball ${fz?"fuzzy":""} ${isLight(c)?"light":""}" style="--c:${c};${bg}"></span>`;};
+const ICON_X=`<svg class="yk-hs-i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>`;
+
+/* ===== いまの状態（見本なので しまわない） ===== */
+let shapeK="bucket", cur=0, ownOnly=true, sel=null, act=0, compare=false, sheetKind=null;
+const plans={};
+function strand(x){return typeof x==="string"&&x[0]==="y"?{y:x}:{hex:x};}
+function newPlan(sh,label){const p={label,adj:{warm:0,light:0,sat:0},parts:{}};
+  sh.parts.forEach(([id])=>{const s=strand(sh.def[id]);p.parts[id]={n:1,s:[s,{...s},{...s}]};});return p;}
+const shape=()=>SHAPES.find(s=>s.k===shapeK);
+function getPlans(sh=shape()){if(!plans[sh.k]){const a=newPlan(sh,"動画の色"),b=newPlan(sh,""),c=newPlan(sh,"");
+  plans[sh.k]=[a,b,c];autoColor(b,"warm",11,sh);autoColor(c,"cool",23,sh);}return plans[sh.k];}
+const plan=()=>getPlans()[cur];
+function baseHex(s){if(s.y){const y=yarnById(s.y);return y?y.hex:"#cccccc";}return s.hex;}
+function adjHex(h,adj){if(!adj.warm&&!adj.light&&!adj.sat)return h;let[H,S,L]=h2hsl(h);
+  if(adj.warm){const tgt=adj.warm>0?30:215;let d=((tgt-H+540)%360)-180;H+=d*Math.abs(adj.warm)/100*.6;if(S<12)S+=Math.abs(adj.warm)*.08;}
+  L+=adj.light*.35;S=S*(1+adj.sat/100);return hsl2h(H,S,L);}
+const shown=(p,s)=>adjHex(baseHex(s),p.adj);
+const used=pp=>pp.s.slice(0,pp.n);
+function thickOf(pp){return used(pp).reduce((a,s)=>{const y=s.y&&yarnById(s.y);return a+(y?(THICK_IN[y.thick]||3):3);},0);}
+function thickName(w){let b=THICK_W[0];THICK_W.forEach(t=>{if(Math.abs(t[1]-w)<Math.abs(b[1]-w))b=t;});return b[0];}
+
+/* ===== おまかせ配色 ===== */
+function genPalette(kind,slots,R){const out=[];const base=R()*360;
+  for(let i=0;i<slots;i++){let H,S,L;
+    if(kind==="warm"){H=[350,15,35,48][i%4]+(R()*16-8);S=55+R()*30;L=[55,72,45,80][i%4]+R()*8;}
+    else if(kind==="cool"){H=[205,175,230,260][i%4]+(R()*16-8);S=35+R()*35;L=[45,70,30,82][i%4]+R()*8;}
+    else if(kind==="same"){H=base;S=45+R()*15;L=[40,62,80,25][i%4];}
+    else if(kind==="comp"){H=i%2?base+180:base;S=55+R()*20;L=i===2?92:i===3?28:50+R()*15;if(i>=2)S=10;}
+    else {H=base+i*(360/Math.max(slots,3))+R()*20;S=45+R()*20;L=82+R()*6;}
+    out.push(hsl2h(H,S,L));}
+  return out;}
+function nearestYarn(hex,avoid){let best=null,bd=1e9;
+  S.yarns.filter(y=>y.n>0).forEach(y=>{const d=dist(hex,y.hex)+(avoid.has(y.id)?18:0);if(d<bd){bd=d;best=y;}});return best;}
+function autoColor(p,kind,seed,sh=shape()){const R=rnd(seed||Date.now());
+  const slots=Math.max(...sh.parts.map(x=>x[3]))+1;const pal=genPalette(kind,slots,R);const taken=new Set();
+  const pick=hex=>{if(!ownOnly)return{hex};const y=nearestYarn(hex,taken);taken.add(y.id);return{y:y.id};};
+  const bySlot=pal.map(pick);
+  sh.parts.forEach(([id,,,slot])=>{const pp=p.parts[id];const s0=bySlot[slot];pp.s[0]={...s0};
+    [1,2].forEach(k=>{const v=hsl2h(...(([H,S,L])=>[H+(k===1?14:-14),S,L+(k===1?10:-8)])(h2hsl(baseHex(s0))));
+      pp.s[k]=ownOnly?{y:nearestYarn(v,new Set([s0.y])).id}:{hex:v};});});
+  p.label=AUTO.find(a=>a[0]===kind)[1];p.adj={warm:0,light:0,sat:0};}
+
+/* ===== 写真の色をぬりかえる =====
+   元の絵は、部分ごとに 目じるしの色（赤・緑・青・黄）で編んだ写真ふうの絵（Codex で作った）。
+   目じるしの色で「どの部分か」を見分け、明るさ（陰・編み目）だけを残して 毛糸の色をのせる。 */
+const N=600;const BASE={};
+function loadBase(k){return BASE[k]||(BASE[k]=new Promise(res=>{
+  const src=HS_IMG[k];if(!src){res(null);return;}
+  const im=new Image();im.onload=()=>{try{res(prep(im));}catch(e){console.error(e);res(null);}};im.onerror=()=>res(null);im.src=src;}));}
+function prep(im){
+  const c=document.createElement("canvas");c.width=c.height=N;const x=c.getContext("2d");x.drawImage(im,0,0,N,N);
+  const d=x.getImageData(0,0,N,N).data;const P=N*N;const lab=new Int8Array(P).fill(-1);const L=new Float32Array(P);
+  for(let i=0;i<P;i++){const r=d[i*4],g=d[i*4+1],b=d[i*4+2];const mx=Math.max(r,g,b),mn=Math.min(r,g,b);const v=mx/255,s=mx?(mx-mn)/mx:0;
+    L[i]=(.3*r+.59*g+.11*b)/255;
+    if(s<.2&&v>.62){lab[i]=-2;continue;}
+    if(s<.3||v<.1)continue;
+    const dd=mx-mn;let h=mx===r?((g-b)/dd+6)%6:mx===g?(b-r)/dd+2:(r-g)/dd+4;h*=60;
+    lab[i]=(h<28||h>320)?0:h<75?3:h<175?1:2;}
+  // 見分けられない所（濃い陰など）は となりの部分にする
+  for(let pass=0;pass<10;pass++){let ch=0;const nb=lab.slice();
+    for(let y=1;y<N-1;y++)for(let xx=1;xx<N-1;xx++){const i=y*N+xx;if(lab[i]!==-1)continue;
+      const a=lab[i-1]>=0?lab[i-1]:lab[i+1]>=0?lab[i+1]:lab[i-N]>=0?lab[i-N]:lab[i+N]>=0?lab[i+N]:-1;if(a>=0){nb[i]=a;ch++;}}
+    lab.set(nb);if(!ch)break;}
+  for(let i=0;i<P;i++)if(lab[i]===-1)lab[i]=-2;
+  // 部分ごとの明るさの中ほど → 陰の強さ
+  const sum=[0,0,0,0],cnt=[0,0,0,0];for(let i=0;i<P;i++)if(lab[i]>=0){sum[lab[i]]+=L[i];cnt[lab[i]]++;}
+  const mean=sum.map((s,k)=>cnt[k]?s/cnt[k]:1);const bgL=L[5*N+5]||.94;const sh=new Float32Array(P);
+  for(let i=0;i<P;i++)sh[i]=lab[i]>=0?L[i]/mean[lab[i]]:L[i]/bgL;
+  // まだら（2本・3本どり）のもよう：糸のよりにそった ななめの細い筋
+  const R=rnd(7);const G=64;const grid=new Float32Array(G*G).map(()=>R());
+  const at=(a,b)=>grid[(((b%G)+G)%G)*G+(((a%G)+G)%G)];
+  const vn=(u,v)=>{const x0=Math.floor(u),y0=Math.floor(v),fx=u-x0,fy=v-y0;
+    const sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy);return(at(x0,y0)*(1-sx)+at(x0+1,y0)*sx)*(1-sy)+(at(x0,y0+1)*(1-sx)+at(x0+1,y0+1)*sx)*sy;};
+  const m=new Float32Array(P);
+  for(let y=0;y<N;y++)for(let xx=0;xx<N;xx++){const u=(xx*.8+y*.6)/2.2,v=(-xx*.6+y*.8)/7;m[y*N+xx]=vn(u,v)*.8+R()*.2;}
+  // どの色も同じくらいの量になるよう、順位（0〜1）にしておく
+  const B=2048,hist=new Uint32Array(B+1);for(let i=0;i<P;i++)hist[Math.min(B,(m[i]*B)|0)]++;const cum=new Float32Array(B+1);let acc=0;for(let b=0;b<=B;b++){cum[b]=acc/P;acc+=hist[b];}
+  const mq=new Float32Array(P);for(let i=0;i<P;i++)mq[i]=cum[Math.min(B,(m[i]*B)|0)];
+  return{lab,sh,mq};
+}
+function render(base,p,cv,sh=shape()){
+  const x=cv.getContext("2d");const img=x.createImageData(N,N);const o=img.data;const{lab,sh:S,mq}=base;
+  const cols=[];sh.parts.forEach(([id,,,key])=>{const pp=p.parts[id];cols[key]={n:pp.n,c:used(pp).map(s=>h2rgb(shown(p,s)))};});
+  for(let i=0,P=N*N;i<P;i++){const j=i*4;const k=lab[i];const s=S[i];
+    const pc=k>=0?cols[k]:null;
+    if(!pc){o[j]=STAGE[0]*s;o[j+1]=STAGE[1]*s;o[j+2]=STAGE[2]*s;o[j+3]=255;continue;}
+    const c=pc.c[pc.n>1?Math.min(pc.n-1,(mq[i]*pc.n)|0):0];
+    for(let t=0;t<3;t++){const v=c[t];o[j+t]=s<=1?v*(.1+.9*s)-(1-s)*10:v+(255-v)*Math.min(1,(s-1)*.9);}
+    o[j+3]=255;}
+  x.putImageData(img,0,0);
+}
+function glowFor(base,k){const cv=$("#glow");const x=cv.getContext("2d");const img=x.createImageData(N,N);const o=img.data;const{lab}=base;
+  const[r,g,b]=h2rgb("#c0566e");
+  for(let y=3;y<N-3;y++)for(let xx=3;xx<N-3;xx++){const i=y*N+xx;if(lab[i]!==k)continue;const j=i*4;
+    const edge=lab[i-3]!==k||lab[i+3]!==k||lab[i-3*N]!==k||lab[i+3*N]!==k;
+    if(edge){o[j]=r;o[j+1]=g;o[j+2]=b;o[j+3]=255;}else{o[j]=255;o[j+1]=255;o[j+2]=255;o[j+3]=60;}}
+  x.putImageData(img,0,0);cv.classList.remove("on");void cv.offsetWidth;cv.classList.add("on");}
+
+/* ===== 画面 ===== */
+async function draw(){
+  const sh=shape(),ps=getPlans(),p=plan();if(!sel||!p.parts[sel])sel=sh.parts[0][0];const pp=p.parts[sel];if(act>=pp.n)act=0;
+  $("#shapeName").textContent=sh.name;
+  $("#plans").innerHTML=ps.map((q,i)=>`<button data-i="${i}" class="${i===cur?"on":""}" aria-label="案${"ABC"[i]}${i===cur?"（えらび中）":""}">${"ABC"[i]}</button>`).join("");
+  $("#cmp").classList.toggle("on",compare);
+  const us=used(pp);const name=sh.parts.find(x=>x[0]===sel)[1];
+  const names=us.map(s=>{const y=s.y&&yarnById(s.y);return y?y.colorName:"自由な色";});
+  const tk=thickName(thickOf(pp));
+  $("#info").innerHTML=us.map((s,k)=>`<button class="yk-hs-st ${pp.n>1&&k===act?"on":""}" data-st="${k}" aria-label="${k+1}本目">${ballHTML([shown(p,s)],s.y&&fuzzy(yarnById(s.y)))}</button>`).join("")+
+    `<div class="yk-hs-txt"><b>${esc(name)}：${esc(names.join("＋"))}</b><span>${pp.n>1?`${pp.n}本どり＝${tk}くらい・量${STRAND[pp.n].amt}倍`:`1本どり・${tk}・${HOOK[tk]}`}</span></div>`+
+    `<button class="yk-hs-amt" id="bAmt">${amtBadge()}</button>`;
+  $("#parts").innerHTML=sh.parts.map(([id,nm])=>{const q=p.parts[id];return `<button class="yk-hs-part ${id===sel?"on":""}" data-sel="${id}">${esc(nm)}</button>`;}).join("");
+  $("#nSeg").innerHTML=[1,2,3].map(n=>`<button data-n="${n}" class="${pp.n===n?"on":""}" aria-label="${n}本どり">${n}本</button>`).join("");
+  const cs=us[act];const yarns=[...S.yarns].sort((a,b)=>(b.n>0)-(a.n>0));
+  $("#yarns").innerHTML=yarns.map(y=>`<button class="yk-hs-y ${cs.y===y.id?"on":""} ${y.n>0?"":"zero"}" data-y="${y.id}" aria-label="${esc(y.name+" "+y.colorName)}">${ballHTML([y.hex],fuzzy(y))}<span>${esc(y.colorName)}</span></button>`).join("")+
+    `<button class="yk-hs-y ${cs.hex?"on":""}" id="bFree"><span class="yk-hs-rain"></span><span>自由な色</span></button>`;
+  const base=await loadBase(sh.k);if(shape()!==sh)return;
+  $("#one").style.display=compare?"none":"flex";$("#three").classList.toggle("on",compare);
+  if(!base){$("#cvBox").innerHTML=`<p class="yk-note" style="padding:20px">絵を読みこめませんでした。電波のよい所で 開きなおしてね</p>`;return;}
+  if(compare){
+    if($("#three").dataset.k!==sh.k){$("#three").dataset.k=sh.k;
+      $("#three").innerHTML=ps.map((q,i)=>`<button data-i3="${i}"><canvas width="${N}" height="${N}"></canvas><b>案${"ABC"[i]}</b><small></small></button>`).join("");}
+    [...$("#three").children].forEach((b,i)=>{b.classList.toggle("on",i===cur);b.querySelector("small").textContent=ps[i].label||"じぶんで";render(base,ps[i],b.querySelector("canvas"));});
+  }else render(base,p,$("#cv"));
+}
+function amtBadge(){const ng=amounts().some(a=>a.ok===false);return `量<br><span class="${ng?"yk-ng":"yk-ok"}">${ng?"たりない":"たりる"}</span>`;}
+function amounts(){const sh=shape(),p=plan();const tot={};
+  sh.parts.forEach(([id,,g])=>{const pp=p.parts[id];const each=g*STRAND[pp.n].amt/pp.n;
+    used(pp).forEach(s=>{const key=s.y||("free"+s.hex);tot[key]=tot[key]||{s,g:0};tot[key].g+=each;});});
+  return Object.values(tot).map(({s,g})=>{g=Math.ceil(g/5)*5;const y=s.y&&yarnById(s.y);
+    if(!y)return{s,g,y:null,ok:null};const need=Math.ceil(g/(y.g||40));return{s,g,y,need,ok:y.n>=need};});}
+function flashPart(id){const sh=shape();const pt=sh.parts.find(x=>x[0]===id);if(!pt)return;const t=$("#tag");
+  t.textContent=pt[1];t.classList.add("on");clearTimeout(flashPart.h);flashPart.h=setTimeout(()=>t.classList.remove("on"),1200);
+  if(!compare)loadBase(sh.k).then(b=>b&&glowFor(b,pt[3]));}
+
+/* ===== シート ===== */
+function openSheet(kind){sheetKind=kind;drawSheet();$("#hsSheet").scrollTop=0;$("#hsMask").classList.add("on");$("#hsSheet").classList.add("on");
+  $("#bAuto").classList.toggle("on",kind==="auto");$("#bAdj").classList.toggle("on",kind==="adj");}
+function closeSheet(){$("#hsMask").classList.remove("on");$("#hsSheet").classList.remove("on");sheetKind=null;$("#bAuto").classList.remove("on");$("#bAdj").classList.remove("on");}
+function head(t){return `<div class="yk-hs-sh"><h2>${t}</h2><button class="yk-hs-x" data-close aria-label="とじる">${ICON_X}</button></div>`;}
+function drawSheet(){const p=plan(),sh=shape();let h="";
+  if(sheetKind==="auto"){
+    h=head("おまかせ配色")+`<div class="yk-hs-moods">${AUTO.map(([k,n])=>`<button data-a="${k}" class="${p.label===n?"on":""}"><i>${genPalette(k,3,rnd(5)).map(c=>`<u style="--c:${c}"></u>`).join("")}</i>${n}</button>`).join("")}</div>
+      <label class="yk-hs-own"><input type="checkbox" id="own" ${ownOnly?"checked":""}>持っている毛糸から えらぶ</label>
+      <p class="yk-note" style="margin:0">同じボタンを もう一度おすと、べつの組み合わせになります。</p>`;
+  }else if(sheetKind==="adj"){
+    const rows=[["warm","あたたかさ","さむい色","あたたかい色"],["light","明るさ","くらく","明るく"],["sat","あざやかさ","くすませる","あざやかに"]];
+    const on=p.adj.warm||p.adj.light||p.adj.sat;
+    h=head("微調整（この案ぜんぶ）")+rows.map(([k,n,l,r])=>`<div class="yk-hs-sl"><b>${n}</b><input type="range" min="-60" max="60" step="5" value="${p.adj[k]}" data-adj="${k}" aria-label="${n}"><small><span>← ${l}</span><span>${r} →</span></small></div>`).join("")+
+      `<div class="yk-hs-two"><button class="yk-btn sub" id="adjReset" ${on?"":"disabled"}>もとにもどす</button><button class="yk-btn" id="adjSnap" ${on?"":"disabled"}>近い毛糸にあわせる</button></div>`;
+  }else if(sheetKind==="shape"){
+    h=head("作品の形")+`<div class="yk-hs-shapes">${SHAPES.filter(s=>HS_IMG[s.k]).map(s=>`<button data-k="${s.k}" class="${s.k===shapeK?"on":""}"><canvas width="${N}" height="${N}" data-th="${s.k}"></canvas>${esc(s.name)}</button>`).join("")}</div>`;
+    (async()=>{for(const s of SHAPES.filter(s=>HS_IMG[s.k])){await new Promise(r=>setTimeout(r,0));const b=await loadBase(s.k);const c=document.querySelector(`[data-th="${s.k}"]`);if(b&&c)render(b,getPlans(s)[0],c,s);}})();
+  }else if(sheetKind==="free"){const cs=used(p.parts[sel])[act];
+    h=head("自由な色")+`<div class="yk-hs-free">${FREE.map(c=>`<button style="--c:${c}" data-h="${c}" class="${cs.hex===c?"on":""}" aria-label="色 ${c}"></button>`).join("")}</div>
+      <label class="yk-hs-pick"><input type="color" id="pick" value="${cs.hex||baseHex(cs)}">ほかの色を じぶんでえらぶ</label>`;
+  }else if(sheetKind==="amt"){
+    const rows=amounts().map(a=>a.y?`<tr><td>${ballHTML([a.y.hex],fuzzy(a.y))}</td><td>${esc(a.y.name)} ${esc(a.y.colorName)}<br><span class="yk-note">持っている ${a.y.n}玉${a.y.g?"":"（1玉40gで計算）"}</span></td><td class="r">約${a.g}g＝${a.need}玉<br><span class="${a.ok?"yk-ok":"yk-ng"}">${a.ok?"たりる":"たりない"}</span></td></tr>`
+      :`<tr><td>${ballHTML([a.s.hex])}</td><td>自由な色<br><span class="yk-note">お店でさがす</span></td><td class="r">約${a.g}g</td></tr>`).join("");
+    const ns=new Set(sh.parts.map(([id])=>p.parts[id].n));
+    const one=(()=>{const s=p.parts[sh.parts[0][0]].s[0];const y=s.y&&yarnById(s.y);return y?(THICK_IN[y.thick]||3):3;})();
+    const g=[1,2,3].map(n=>{const tk=thickName(one*n);return `<tr class="${ns.has(n)?"use":""}"><td style="white-space:nowrap">${STRAND[n].label}${ns.has(n)?"<br>この案":""}</td><td>${tk}くらい・かぎ針 ${HOOK[tk]}<br>量 ${STRAND[n].amt}倍・${n>1?`大きさ 約${Math.sqrt(n).toFixed(1)}倍`:"大きさ そのまま"}<br>${FEEL[n]}</td></tr>`;}).join("");
+    h=head("つかう量の目安")+`<table class="yk-hs-tbl">${rows}</table><p class="yk-note" style="margin:4px 0 0">${esc(sh.name)}（動画の作品 ${sh.from} の形）・大人の大きさ。</p>
+      <h3 class="yk-hs-h3">本数でどうかわる？</h3><table class="yk-hs-tbl">${g}</table><p class="yk-note" style="margin:4px 0 0">「大きさ」は同じ目の数で編んだとき。同じ大きさにしたいときは目の数をへらします。</p>`;
+  }
+  $("#hsSheet").innerHTML=h;
+}
+
+/* ===== さわったとき ===== */
+function setStrand(v){const pp=plan().parts[sel];pp.s[act]=v;if(pp.n===1){pp.s[1]={...v};pp.s[2]={...v};}plan().label="";draw();}
+function pickPart(e){const cv=$("#cv");const r=cv.getBoundingClientRect();const x=Math.floor((e.clientX-r.left)/r.width*N),y=Math.floor((e.clientY-r.top)/r.height*N);
+  loadBase(shapeK).then(b=>{if(!b)return;const k=b.lab[clamp(y,0,N-1)*N+clamp(x,0,N-1)];const pt=shape().parts.find(q=>q[3]===k);
+    if(pt){sel=pt[0];act=0;draw();flashPart(sel);}});}
+const onClick=e=>{const t=e.target.closest("button,canvas#cv");if(!t)return;const d=t.dataset;
+  if(t.id==="cv"){pickPart(e);return;}
+  if(d.close!=null){closeSheet();return;}
+  if(t.id==="shapeBtn"){openSheet("shape");return;}
+  if(d.k){shapeK=d.k;cur=0;sel=null;closeSheet();draw().then(()=>flashPart(sel));return;}
+  if(d.i!=null){cur=+d.i;draw();if(sheetKind)drawSheet();return;}
+  if(d.i3!=null){cur=+d.i3;compare=false;draw();return;}
+  if(t.id==="cmp"){compare=!compare;$("#tag").classList.remove("on");draw();return;}
+  if(t.id==="bAuto"){sheetKind==="auto"?closeSheet():openSheet("auto");return;}
+  if(t.id==="bAdj"){sheetKind==="adj"?closeSheet():openSheet("adj");return;}
+  if(t.id==="bAmt"){openSheet("amt");return;}
+  if(t.id==="bFree"){openSheet("free");return;}
+  if(d.a){autoColor(plan(),d.a);draw();drawSheet();return;}
+  if(d.sel){sel=d.sel;act=0;draw();flashPart(sel);return;}
+  if(d.st!=null){act=+d.st;draw();return;}
+  if(d.n){const pp=plan().parts[sel];const was=pp.n;pp.n=+d.n;
+    if(pp.n>was){for(let k=was;k<pp.n;k++){if(pp.s.slice(0,was).some(s=>JSON.stringify(s)===JSON.stringify(pp.s[k]))){
+      const v=hsl2h(...(([H,S,L])=>[H+(k===1?18:-18),S,L+(k===1?14:-12)])(h2hsl(baseHex(pp.s[0]))));
+      pp.s[k]=ownOnly?{y:nearestYarn(v,new Set(pp.s.slice(0,k).map(s=>s.y))).id}:{hex:v};}}act=pp.n-1;}
+    draw();toast(pp.n>1?`${pp.n}本目の色を 下からえらべます`:"1本どりにしました");return;}
+  if(d.y){setStrand({y:d.y});return;}
+  if(d.h){setStrand({hex:d.h});drawSheet();return;}
+  if(t.id==="adjReset"){plan().adj={warm:0,light:0,sat:0};draw();drawSheet();return;}
+  if(t.id==="adjSnap"){const p=plan();Object.values(p.parts).forEach(pp=>pp.s=pp.s.map(s=>({y:nearestYarn(shown(p,s),new Set()).id})));p.adj={warm:0,light:0,sat:0};p.label="";draw();drawSheet();toast("いちばん近い 持っている毛糸に しました");return;}
+};
+$("#s-color").addEventListener("click",onClick);$("#hsSheet").addEventListener("click",onClick);
+$("#hsMask").onclick=closeSheet;
+let raf=0;
+$("#hsSheet").addEventListener("input",e=>{const t=e.target;
+  if(t.dataset.adj){plan().adj[t.dataset.adj]=+t.value;cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>draw());
+    const on=Object.values(plan().adj).some(v=>v);$("#adjReset").disabled=$("#adjSnap").disabled=!on;return;}
+  if(t.id==="pick"){setStrand({hex:t.value});}
+});
+$("#hsSheet").addEventListener("change",e=>{if(e.target.id==="own")ownOnly=e.target.checked;});
+let imgP=null;
+function fit(){const h=document.querySelector(".yk-head").getBoundingClientRect().bottom;$("#s-color").style.setProperty("--hs-top",Math.round(h+6)+"px");}
+addEventListener("resize",()=>{if(document.body.classList.contains("yk-hs-on"))fit();});
+function open(){document.body.classList.add("yk-hs-on");fit();
+  if(!imgP)imgP=fetch("haishoku_img.json").then(r=>{if(!r.ok)throw 0;return r.json();}).then(d=>{Object.assign(HS_IMG,d);}).catch(()=>{imgP=null;});
+  (imgP||Promise.resolve()).then(()=>draw()).then(()=>flashPart(sel));}
+function close(){document.body.classList.remove("yk-hs-on");closeSheet();}
+return{open,close};
+})();
 
 renderChips();renderHave();renderBadge();renderBk();
 </script>
