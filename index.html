@@ -146,6 +146,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .yk-tbl td{padding:8px 4px;border-top:1px solid var(--line);vertical-align:top;line-height:1.45}
 .yk-tbl td.r{text-align:right;white-space:nowrap}
 .yk-src{display:inline-block;font-size:12px;padding:0 8px;border-radius:8px;background:var(--soft);border:1px solid var(--line);color:var(--sub);margin-left:6px;font-weight:500}
+.yk-sacts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+.yk-sacts button,.yk-sacts a{min-height:44px;border-radius:22px;border:1.5px solid var(--main);background:#fff;color:#8f2f45;font-size:14px;font-weight:700;white-space:nowrap;padding:0 4px;display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}
 .yk-empty{padding:30px 10px;text-align:center;color:var(--sub)}
 </style>
 </head>
@@ -491,10 +493,10 @@ function renderStore(q){
      <div class="yk-info"><div class="yk-name">${esc(x.series)}${x.color?"　"+esc(x.color):""}</div>
      <div class="yk-meta"><span class="yk-tagx">${esc(x.shop)}</span>${x.code?"品番 "+esc(x.code):""}${x.price?"・"+x.price+"円":""}${x.status?"・"+esc(x.status):""}
      ${spec?"<br>"+esc(spec):""}${x.memo?"<br>"+esc(x.memo):""}</div>
-     <div class="yk-acts" style="margin-top:6px">
-      <button class="yk-btn sub" style="min-height:44px;padding:0 10px;font-size:14px" data-sb="${x.i}">かうメモへ</button>
-      <button class="yk-btn sub" style="min-height:44px;padding:0 10px;font-size:14px" data-sa="${x.i}">持っているに足す</button>
-      ${x.url?`<a class="yk-btn sub" style="min-height:44px;padding:0 10px;font-size:14px;display:flex;align-items:center;justify-content:center;text-decoration:none" href="${esc(x.url)}" target="_blank" rel="noopener">お店のページ</a>`:""}
+     <div class="yk-sacts">
+      <button class="yk-btn sub" data-sb="${x.i}">かうメモへ</button>
+      <button class="yk-btn sub" data-sa="${x.i}">持っているへ</button>
+      ${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">お店で見る</a>`:""}
      </div></div></div>`;}).join("")
     :`<div class="yk-empty">お店の毛糸には 見つかりませんでした</div>`;
   $("#storeMore").hidden=list.length<=storeN;
