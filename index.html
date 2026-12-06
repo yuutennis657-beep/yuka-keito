@@ -154,6 +154,23 @@ button,input,select,textarea{font:inherit;color:inherit}
 .yk-sacts button:active,.yk-sacts a:active{background:var(--mainSoft)}
 .yk-sacts svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .yk-empty{padding:30px 10px;text-align:center;color:var(--sub)}
+
+/* ===== 作ったもの（写真の記録） ===== */
+.yk-ph-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.yk-ph-card{border:1.5px solid var(--line);border-radius:16px;background:#fff;padding:0 0 8px;text-align:left;cursor:pointer;overflow:hidden;font-size:14px}
+.yk-ph-card .yk-ph-sq{aspect-ratio:1;background:var(--soft);display:block}
+.yk-ph-card img{width:100%;height:100%;object-fit:cover;display:block}
+.yk-ph-card b{display:block;font-size:14px;padding:6px 8px 0}
+.yk-ph-card small{display:block;font-size:13px;color:var(--sub);padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yk-ph-pick{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;width:100%;min-height:180px;border:1.5px dashed var(--main);border-radius:16px;background:var(--mainSoft);color:#8f2f45;font-weight:700;font-size:15px;cursor:pointer;overflow:hidden;margin-bottom:12px;text-align:center}
+.yk-ph-pick small{font-weight:500;font-size:13px;color:var(--sub)}
+.yk-ph-pick img{width:100%;max-height:42vh;object-fit:contain;display:block;background:var(--soft)}
+.yk-ph-pick.has{border-style:solid;border-color:var(--line);background:var(--soft)}
+.yk-ph-redo{font-size:13px;color:var(--sub);text-align:center;margin:-6px 0 12px}
+.yk-ph-big{border-radius:16px;overflow:hidden;background:var(--soft);margin-bottom:10px}
+.yk-ph-big img{width:100%;max-height:56vh;object-fit:contain;display:block}
+.yk-ph-pt{white-space:pre-wrap;line-height:1.7;margin:4px 2px 12px;font-size:15px}
+.yk-ph-svg{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -175,7 +192,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 
     <!-- つくる -->
     <section class="yk-sec" id="s-make">
-      <div class="yk-mode" id="mkMode"><button class="yk-chip on" data-m="works">動画の作品</button><button class="yk-chip" data-m="calc">目安で計算</button></div>
+      <div class="yk-mode" id="mkMode"><button class="yk-chip on" data-m="works">動画の作品</button><button class="yk-chip" data-m="calc">目安で計算</button><button class="yk-chip" data-m="mine">作ったもの</button></div>
       <div id="mkWorks">
         <a class="yk-pl" id="plLink" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z"/></svg>YouTube の「あみもの」リストを開く</a>
         <div class="yk-chips" id="catChips"></div>
@@ -189,6 +206,10 @@ button,input,select,textarea{font:inherit;color:inherit}
       <h2 class="yk-h2">毛糸の太さ</h2>
       <div class="yk-seg" id="thickSeg"></div>
       <div class="yk-result" id="makeResult"></div>
+      </div>
+      <div id="mkMine" hidden>
+        <button class="yk-btn wide" id="mineAdd">＋ 作品を写真で残す</button>
+        <div class="yk-ph-grid" id="mineGrid"></div>
       </div>
     </section>
 
@@ -451,8 +472,8 @@ $("#catChips").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;cat
 $("#workGrid").onclick=e=>{const b=e.target.closest("[data-w]");if(b)openWork(+b.dataset.w);};
 $("#mkMode").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;mkMode=b.dataset.m;
   document.querySelectorAll("#mkMode .yk-chip").forEach(x=>x.classList.toggle("on",x==b));
-  $("#mkWorks").hidden=mkMode!="works";$("#mkCalc").hidden=mkMode!="calc";mkMode=="works"?renderWorks():renderMake();};
-function renderMakeTab(){mkMode=="works"?renderWorks():renderMake();}
+  $("#mkWorks").hidden=mkMode!="works";$("#mkCalc").hidden=mkMode!="calc";$("#mkMine").hidden=mkMode!="mine";renderMakeTab();};
+function renderMakeTab(){mkMode=="works"?renderWorks():mkMode=="mine"?renderMine():renderMake();}
 
 /* ===== さがす ===== */
 let shopF="";
@@ -563,7 +584,10 @@ function stamp(){const d=new Date(),z=n=>String(n).padStart(2,"0");return `${d.g
 async function exportBk(){
   S.bkAt=Date.now();save();renderBk();
   const blob=new Blob([JSON.stringify({app:"yuka-keito",v:1,at:new Date().toISOString(),yarns:S.yarns,buy:S.buy},null,1)],{type:"application/json"});
-  const name=`毛糸の控え_${stamp()}.json`, file=new File([blob],name,{type:"application/json"});
+  await shareFile(blob,`毛糸の控え_${stamp()}.json`);
+}
+async function shareFile(blob,name){
+  const file=new File([blob],name,{type:"application/json"});
   if(navigator.canShare&&navigator.canShare({files:[file]})){
     try{await navigator.share({files:[file],title:name});toast("控えを作りました");return;}catch(e){if(e.name=="AbortError")return;}
   }
@@ -573,20 +597,25 @@ async function exportBk(){
 function importBk(f){
   const r=new FileReader();
   r.onload=()=>{let d;try{d=JSON.parse(r.result);}catch(e){}
+    if(d&&d.app=="yuka-keito-photos"){importPh(d);return;}
     if(!d||d.app!="yuka-keito"||!Array.isArray(d.yarns)||!d.yarns.length){toast("この控えは 読めませんでした");return;}
     const when=new Date(d.at).toLocaleDateString("ja-JP");
     if(!confirm(`${when}の控え（${d.yarns.length}種類）に もどします。いまの中身は この控えに入れかわります。よいですか？`))return;
-    S={yarns:d.yarns,buy:Array.isArray(d.buy)?d.buy:[],bkAt:Date.now()};save();closeSheet();
+    S={yarns:d.yarns,buy:Array.isArray(d.buy)?d.buy:[],bkAt:Date.now(),phBkAt:S.phBkAt};save();closeSheet();
     renderChips();renderHave();renderBadge();renderBk();toast("控えから もどしました");};
   r.readAsText(f);
 }
 $("#bkBtn").onclick=()=>{
-  const d=daysSince(S.bkAt);
+  const d=daysSince(S.bkAt),pd=daysSince(S.phBkAt);
   $("#sheet").innerHTML=`<h2>控え</h2>
    <p class="yk-note" style="margin:0 0 12px">${d===null?"まだ控えを作っていません。":d==0?"きょう 控えを作りました。":`前の控えは ${d}日前です。`}<br>
    控えを「ファイル」アプリ（iCloud Drive）にしまっておくと、iPhone を変えても もどせます。</p>
    <button class="yk-btn wide" id="bk-out">控えを作る（書き出す）</button>
-   <label class="yk-btn sub wide" style="display:flex;align-items:center;justify-content:center;margin-top:10px">控えから もどす<input type="file" id="bk-in" accept=".json,application/json" hidden></label>`;
+   <label class="yk-btn sub wide" style="display:flex;align-items:center;justify-content:center;margin-top:10px">控えから もどす<input type="file" id="bk-in" accept=".json,application/json" hidden></label>
+   <h2 style="margin-top:22px">作ったものの写真帳</h2>
+   <p class="yk-note" style="margin:0 0 12px">写真は大きいので、べつの控えにします。${pd===null?"まだ作っていません。":pd==0?"きょう 作りました。":`前は ${pd}日前です。`}<br>もどすときは 上の「控えから もどす」で この控えを えらびます。</p>
+   <button class="yk-btn sub wide" id="bk-ph">写真帳の控えを作る</button>`;
+  $("#bk-ph").onclick=exportPh;
   $("#bk-out").onclick=exportBk;
   $("#bk-in").onchange=e=>{if(e.target.files[0])importBk(e.target.files[0]);};
   $("#mask").classList.add("on");$("#sheet").classList.add("on");
@@ -598,6 +627,115 @@ $("#tabs").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;
   document.querySelectorAll(".yk-sec").forEach(s=>s.classList.toggle("on",s.id=="s-"+b.dataset.s));
   ({have:()=>{renderChips();renderHave()},make:renderMakeTab,shop:()=>{loadStore();renderShop();},buy:renderBuy})[b.dataset.s]();
   scrollTo(0,0);};
+
+/* ===== 作ったもの（写真の記録）：写真は IndexedDB、localStorage には入れない ===== */
+const PH_DB="yuka-keito-photos", PH_ST="works", PH_LONG=1200, PH_THUMB=400, PH_Q=.82;
+let phDb=null, phList=[], phUrls=[];
+function phOpen(){ if(phDb) return Promise.resolve(phDb);
+  return new Promise((ok,ng)=>{const r=indexedDB.open(PH_DB,1);
+    r.onupgradeneeded=()=>r.result.createObjectStore(PH_ST,{keyPath:"id"});
+    r.onsuccess=()=>{phDb=r.result;phDb.onclose=()=>{phDb=null};ok(phDb)};r.onerror=()=>ng(r.error);});}
+function phTx(mode,fn){return phOpen().then(db=>new Promise((ok,ng)=>{const t=db.transaction(PH_ST,mode),q=fn(t.objectStore(PH_ST));
+  t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>ng(t.error);t.onabort=()=>ng(t.error);}));}
+const phAll=()=>phTx("readonly",st=>st.getAll()), phPut=w=>phTx("readwrite",st=>st.put(w)), phDel=id=>phTx("readwrite",st=>st.delete(id));
+// 写真を長い辺 long px の JPEG にちぢめる（iPhone の向きはブラウザが直してくれる）
+function phShrink(file,long){return new Promise((ok,ng)=>{const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const s=Math.min(1,long/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*s),h=Math.round(im.naturalHeight*s);
+    const c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,w,h);g.drawImage(im,0,0,w,h);
+    URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):ng(new Error("toBlob")),"image/jpeg",PH_Q);};
+  im.onerror=()=>{URL.revokeObjectURL(u);ng(new Error("img"))};im.src=u;});}
+// しまうときは ArrayBuffer（Safari の試しの窓などで Blob をしまえないことがあるため）、出すときは Blob
+const phBlob=x=>x instanceof Blob?x:new Blob([x],{type:"image/jpeg"});
+const phToday=()=>{const d=new Date(),z=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`;};
+const phDate=s=>{const [y,m,d]=(s||"").split("-").map(Number);return y?`${y}年${m}月${d}日`:"";};
+const phUrl=s=>{s=(s||"").trim();if(!s)return "";if(!/^https?:\/\//i.test(s))s="https://"+s;return s;};
+const PH_LINK='<svg class="yk-ph-svg" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+
+async function renderMine(){
+  const box=$("#mineGrid");
+  try{phList=await phAll();}catch(e){box.innerHTML=`<p class="yk-empty" style="grid-column:1/-1">写真をしまう所が 開けませんでした（${esc(e&&e.name||"")}）</p>`;return;}
+  phUrls.forEach(u=>URL.revokeObjectURL(u));phUrls=[];
+  phList.sort((a,b)=>(b.date||"").localeCompare(a.date||"")||b.id-a.id);
+  box.innerHTML=phList.length?phList.map(w=>{const u=URL.createObjectURL(phBlob(w.thumb));phUrls.push(u);
+      return `<button class="yk-ph-card" data-p="${w.id}"><span class="yk-ph-sq"><img src="${u}" alt="作品の写真"></span><b>${phDate(w.date)}</b><small>${esc((w.point||"").split("\n")[0])||"&nbsp;"}</small></button>`;}).join("")
+    :`<p class="yk-empty" style="grid-column:1/-1">まだ ありません。<br>できた作品を 写真で残しましょう。</p>`;
+}
+$("#mineGrid").onclick=e=>{const b=e.target.closest("[data-p]");if(!b)return;const w=phList.find(x=>x.id==b.dataset.p);if(w)openMine(w);};
+$("#mineAdd").onclick=()=>openMineEdit(null);
+
+function showSheet(){$("#mask").classList.add("on");$("#sheet").classList.add("on");$("#sheet").scrollTop=0;}
+let phSheetUrl="";
+function phSheetImg(blob){if(phSheetUrl)URL.revokeObjectURL(phSheetUrl);phSheetUrl=blob?URL.createObjectURL(blob):"";return phSheetUrl;}
+
+// 大きく見る
+function openMine(w){
+  const u=phSheetImg(phBlob(w.img)), url=phUrl(w.url);
+  $("#sheet").innerHTML=`<div class="yk-ph-big"><img src="${u}" alt="作品の写真"></div>
+   <h2>${phDate(w.date)}</h2>
+   ${w.point?`<p class="yk-ph-pt">${esc(w.point)}</p>`:""}
+   ${url?`<a class="yk-lk" href="${esc(url)}" target="_blank" rel="noopener">${PH_LINK}参考にしたページを開く</a>`:""}
+   <div class="yk-acts"><button class="yk-btn sub" id="m-edit">直す</button><button class="yk-btn" id="m-close">とじる</button></div>
+   <button class="yk-del" id="m-del">この作品を消す</button>`;
+  $("#m-close").onclick=closeSheet;
+  $("#m-edit").onclick=()=>openMineEdit(w);
+  $("#m-del").onclick=async()=>{if(!confirm("この作品の写真と記録を消します。もとに もどせません。よいですか？"))return;
+    try{await phDel(w.id);closeSheet();renderMine();toast("消しました");}catch(e){toast("消せませんでした");}};
+  showSheet();
+}
+
+// 新しく残す／直す
+function openMineEdit(w){
+  const isNew=!w; w=w?{...w}:{id:Date.now(),date:phToday(),point:"",url:""};
+  let img=w.img?phBlob(w.img):null, thumb=w.thumb?phBlob(w.thumb):null, busy=false;
+  const pickInner=()=>img?`<img src="${phSheetImg(img)}" alt="えらんだ写真">`:`写真をえらぶ<small>カメラで撮る／写真から えらぶ</small>`;
+  $("#sheet").innerHTML=`<h2>${isNew?"作品を写真で残す":"作品を直す"}</h2>
+   <label class="yk-ph-pick ${img?"has":""}" id="m-pick">${pickInner()}<input type="file" id="m-file" accept="image/*" hidden></label>
+   <p class="yk-ph-redo" id="m-redo" ${img?"":"hidden"}>写真を押すと 取りかえられます</p>
+   <label class="yk-f"><span>日付</span><input type="date" id="m-date" value="${esc(w.date)}"></label>
+   <label class="yk-f"><span>作品のポイント</span><textarea id="m-pt" rows="3" placeholder="例：はじめての玉編み。2本どりで ふんわり">${esc(w.point)}</textarea></label>
+   <label class="yk-f"><span>参考にしたページ（なくてもよい）</span><input type="url" id="m-url" inputmode="url" autocapitalize="off" placeholder="https://" value="${esc(w.url)}"></label>
+   <div class="yk-acts"><button class="yk-btn sub" id="m-cancel">やめる</button><button class="yk-btn" id="m-save">しまう</button></div>`;
+  const onFile=async e=>{const f=e.target.files[0];if(!f)return;busy=true;$("#m-pick").innerHTML=`写真を 小さくしています…`;
+    try{img=await phShrink(f,PH_LONG);thumb=await phShrink(img,PH_THUMB);}
+    catch(er){toast("この写真は 読めませんでした");}
+    busy=false;$("#m-pick").classList.toggle("has",!!img);$("#m-pick").innerHTML=pickInner()+`<input type="file" id="m-file" accept="image/*" hidden>`;
+    $("#m-redo").hidden=!img;$("#m-file").onchange=onFile;};
+  $("#m-file").onchange=onFile;
+  $("#m-cancel").onclick=()=>isNew?closeSheet():openMine(w);
+  $("#m-save").onclick=async()=>{
+    if(busy){toast("写真を 小さくしています。少し待ってね");return;}
+    if(!img){toast("写真を えらんでね");return;}
+    let rec;
+    try{rec={id:w.id,date:$("#m-date").value||phToday(),point:$("#m-pt").value.trim(),url:$("#m-url").value.trim(),img:await img.arrayBuffer(),thumb:await thumb.arrayBuffer(),at:Date.now()};
+      await phPut(rec);}catch(e){toast("しまえませんでした（"+(e&&e.name||"")+"）");return;}
+    if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+    closeSheet();toast(isNew?"作品を残しました":"直しました");
+    renderMine();};
+  showSheet();
+}
+
+
+/* 写真帳の控え（写真は base64 にして JSON 1本に。もどすときは同じ作品を上書きして足す） */
+const phB64=x=>new Promise((ok,ng)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(",")[1]);r.onerror=()=>ng(r.error);r.readAsDataURL(phBlob(x));});
+const phBuf=b=>{const t=atob(b),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);return u.buffer;};
+async function exportPh(){
+  let l;try{l=await phAll();}catch(e){toast("写真帳が 開けませんでした");return;}
+  if(!l.length){toast("まだ 写真帳は からっぽです");return;}
+  const works=[];
+  try{for(const w of l)works.push({id:w.id,date:w.date,point:w.point,url:w.url,at:w.at,img:await phB64(w.img),thumb:await phB64(w.thumb)});}
+  catch(e){toast("写真の控えを 作れませんでした");return;}
+  S.phBkAt=Date.now();save();
+  await shareFile(new Blob([JSON.stringify({app:"yuka-keito-photos",v:1,at:new Date().toISOString(),works})],{type:"application/json"}),`作品の写真帳の控え_${stamp()}.json`);
+}
+async function importPh(d){
+  if(!Array.isArray(d.works)||!d.works.length){toast("この控えは 読めませんでした");return;}
+  const when=new Date(d.at).toLocaleDateString("ja-JP");
+  if(!confirm(`${when}の写真帳の控え（${d.works.length}作品）を 写真帳に入れます。同じ作品は 控えのほうに なります。よいですか？`))return;
+  try{const recs=d.works.map(w=>({...w,img:phBuf(w.img),thumb:phBuf(w.thumb)}));
+    await phTx("readwrite",st=>{recs.forEach(w=>st.put(w));});}
+  catch(e){toast("写真帳に 入れられませんでした");return;}
+  closeSheet();if(mkMode=="mine")renderMine();toast("写真帳を もどしました");
+}
 
 renderChips();renderHave();renderBadge();renderBk();
 </script>
